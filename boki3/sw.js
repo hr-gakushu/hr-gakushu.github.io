@@ -2,7 +2,7 @@
 /* sw.js — アプリシェルのキャッシュ（タイドリード方式）。
    HTMLはnetwork-first: オンライン時は最新を取り、失敗時だけキャッシュ。
    manifest/iconsはstale-while-revalidate。それ以外は素通し。 */
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = "boki3-shell-" + VERSION;
 const SHELL_ASSETS = ["./","./index.html","./manifest.webmanifest",
   "./icons/icon-192.png","./icons/icon-512.png",

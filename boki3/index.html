@@ -248,7 +248,7 @@ html[data-theme="dark"] .theme-row button.on{background:var(--gold);color:#15233
     hit(APP+"-open-total");
   }
   function passed(){
-    try{ if(localStorage.getItem("hr-gakushu-pass-v1")==="ok") return true; }catch(e){}
+    try{ if(localStorage.getItem("boki3-gate")==="ok") return true; }catch(e){}
     return !document.getElementById("hr-pass-gate");
   }
   if(passed()){ count(); return; }
