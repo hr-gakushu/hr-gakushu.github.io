@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>学習アプリ 解析</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff; --surface:#ffffff; --surface2:#f7f1e3; --text:#1c2430; --dim:#5d6874;
+  --border:#e3ddcf; --navy:#15233e; --on-navy:#f7f1e3; --gold:#c9a859; --gold-deep:#8a6f2f;
+  --radius:14px; --shadow:0 2px 10px rgba(21,35,62,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
+h1{font-size:22px;margin:0;color:var(--navy);letter-spacing:.02em}
+.sub{color:var(--dim);font-size:12px;margin:4px 0 18px;line-height:1.6}
+button{
+  font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  background:var(--navy);color:var(--on-navy);border:none;border-radius:999px;
+  padding:10px 18px;min-height:44px;flex:none;
+}
+button:disabled{opacity:.5;cursor:default}
+.total{
+  background:var(--navy);color:var(--on-navy);border-radius:var(--radius);
+  padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.total .label{font-size:13px;font-weight:700;letter-spacing:.06em}
+.total .nums{display:flex;gap:22px;align-items:baseline}
+.total .num{text-align:right}
+.total .num b{font-size:28px;font-variant-numeric:tabular-nums;line-height:1}
+.total .num span{display:block;font-size:11px;opacity:.75;margin-top:3px}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:14px 16px 12px;margin-bottom:12px;
+}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.app-name{font-size:16px;font-weight:700;color:var(--navy)}
+.app-key{font-size:11px;color:var(--dim);margin-left:6px;font-weight:400}
+.nums{display:flex;gap:20px;align-items:baseline}
+.nums .num{text-align:right}
+.nums .num b{font-size:24px;font-variant-numeric:tabular-nums;line-height:1;color:var(--navy)}
+.nums .num.today b{color:var(--gold-deep)}
+.nums .num span{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.chart{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:14px;border-bottom:1px solid var(--border)}
+.bar-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar-val{font-size:11px;font-variant-numeric:tabular-nums;color:var(--dim);margin-bottom:3px;line-height:1}
+.bar{width:100%;max-width:38px;background:var(--navy);border-radius:4px 4px 0 0;min-height:2px}
+.bar.today{background:var(--gold)}
+.bar.none{background:var(--border)}
+.days{display:flex;gap:6px;margin-top:5px}
+.days span{flex:1 1 0;min-width:0;text-align:center;font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums}
+.days span.today{color:var(--gold-deep);font-weight:700}
+footer{color:var(--dim);font-size:11px;line-height:1.7;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>学習アプリ 解析</h1>
+    <button id="reload" type="button">更新</button>
+  </header>
+  <p class="sub">合言葉を通ってアプリを開いた回数（匿名カウンター）。<span id="updated"></span></p>
+
+  <section class="total" aria-label="合計">
+    <div class="label">5アプリ合計</div>
+    <div class="nums">
+      <div class="num"><b id="sum-total">—</b><span>累計</span></div>
+      <div class="num"><b id="sum-today">—</b><span>今日</span></div>
+    </div>
+  </section>
+
+  <main id="apps"></main>
+
+  <footer>
+    数え方：合言葉通過後にアプリを開いたセッションを1回と数えます。個人情報や学習データは集めていません。<br>
+    「—」は読み込みに失敗した項目です。0は、その日の記録がまだ無いことを示します。
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var NS = "hr-gakushu.github.io";
+  var APPS = [
+    { key: "boki3",             name: "簿記3級" },
+    { key: "tohan",             name: "登録販売者" },
+    { key: "kanri-mock",        name: "管理栄養士 本番模試" },
+    { key: "kanri-chokuzen40",  name: "管理栄養士 直前40" },
+    { key: "kanri-kakomon",     name: "管理栄養士 過去問" }
+  ];
+
+  function last7Days(){
+    var now = new Date();
+    var jst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+    var days = [];
+    for (var i = 6; i >= 0; i--){
+      var d = new Date(jst.getFullYear(), jst.getMonth(), jst.getDate() - i);
+      var y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate();
+      days.push({
+        key: String(y) + (m < 10 ? "0" : "") + m + (dd < 10 ? "0" : "") + dd,
+        label: m + "/" + dd,
+        today: i === 0
+      });
+    }
+    return days;
+  }
+
+  function fetchCount(key){
+    return fetch("https://abacus.jasoncameron.dev/info/" + NS + "/" + key,
+                 { mode: "cors", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" })
+      .then(function(res){
+        if (res.status === 404) return 0;
+        if (!res.ok) return null;
+        return res.json().then(function(body){
+          var v = body && body.value;
+          return (typeof v === "number" && v >= 0) ? v : null;
+        });
+      })
+      .catch(function(){ return null; });
+  }
+
+  function fmt(v){ return v === null ? "—" : v.toLocaleString("ja-JP"); }
+
+  var main = document.getElementById("apps");
+  var reloadBtn = document.getElementById("reload");
+
+  function renderCard(app, days){
+    var card = document.createElement("section");
+    card.className = "card";
+    var bars = "", labels = "";
+    days.forEach(function(d){
+      bars += '<div class="bar-col"><div class="bar-val">—</div>' +
+              '<div class="bar none" style="height:2px"></div></div>';
+      labels += '<span' + (d.today ? ' class="today"' : "") + ">" + d.label + "</span>";
+    });
+    card.innerHTML =
+      '<div class="card-head">' +
+        '<div class="app-name">' + app.name + '<span class="app-key">' + app.key + "</span></div>" +
+        '<div class="nums">' +
+          '<div class="num"><b data-total>—</b><span>累計</span></div>' +
+          '<div class="num today"><b data-today>—</b><span>今日</span></div>' +
+        "</div>" +
+      "</div>" +
+      '<div class="chart">' + bars + "</div>" +
+      '<div class="days">' + labels + "</div>";
+    main.appendChild(card);
+    return card;
+  }
+
+  function fillChart(card, values, days){
+    var max = 0;
+    values.forEach(function(v){ if (v !== null && v > max) max = v; });
+    var cols = card.querySelectorAll(".bar-col");
+    values.forEach(function(v, i){
+      var col = cols[i];
+      var val = col.querySelector(".bar-val");
+      var bar = col.querySelector(".bar");
+      val.textContent = fmt(v);
+      if (v === null || v === 0){
+        bar.className = "bar none";
+        bar.style.height = "2px";
+      } else {
+        bar.className = "bar" + (days[i].today ? " today" : "");
+        bar.style.height = Math.max(4, Math.round(v / max * 44)) + "px";
+      }
+    });
+  }
+
+  function load(){
+    reloadBtn.disabled = true;
+    main.innerHTML = "";
+    document.getElementById("sum-total").textContent = "—";
+    document.getElementById("sum-today").textContent = "—";
+    var days = last7Days();
+    var sumTotal = 0, sumToday = 0, anyTotal = false, anyToday = false;
+    var pending = [];
+
+    APPS.forEach(function(app){
+      var card = renderCard(app, days);
+      var totalEl = card.querySelector("[data-total]");
+      var todayEl = card.querySelector("[data-today]");
+
+      pending.push(fetchCount(app.key + "-open-total").then(function(v){
+        totalEl.textContent = fmt(v);
+        if (v !== null){ sumTotal += v; anyTotal = true; }
+      }));
+
+      var dayFetches = days.map(function(d){ return fetchCount(app.key + "-open-" + d.key); });
+      pending.push(Promise.all(dayFetches).then(function(values){
+        fillChart(card, values, days);
+        var today = values[values.length - 1];
+        todayEl.textContent = fmt(today);
+        if (today !== null){ sumToday += today; anyToday = true; }
+      }));
+    });
+
+    Promise.all(pending).then(function(){
+      document.getElementById("sum-total").textContent = anyTotal ? fmt(sumTotal) : "—";
+      document.getElementById("sum-today").textContent = anyToday ? fmt(sumToday) : "—";
+      var now = new Date();
+      document.getElementById("updated").textContent =
+        "最終更新 " + now.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }) + "。";
+      reloadBtn.disabled = false;
+    });
+  }
+
+  reloadBtn.addEventListener("click", load);
+  load();
+})();
+</script>
+</body>
+</html>
