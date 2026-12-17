@@ -6,7 +6,13 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0b2d39">
 <script>try{var __tp=localStorage.getItem("kanri-chokuzen40-theme")||"light";window.__themePref=__tp;document.documentElement.dataset.theme=(__tp==="dark"||(__tp==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches))?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
-<link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="直前40">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <title>管理栄養士 直前対策 完全攻略40</title>
 <style>
 :root{
@@ -416,8 +422,30 @@ nav.bottom button.active{color:var(--gold-bright)}
 .zoom-hint{text-align:center;color:#b9c6d6;font-size:12px;padding:0 12px 10px;margin:0}
 [hidden]{display:none!important}
 </style>
+<style id="install-style">
+.install-bar{background:#0b2d39;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:2px solid #c2a355}
+.install-bar[hidden]{display:none}
+.install-btn{display:flex;align-items:center;gap:12px;width:100%;max-width:848px;margin:0 auto;min-height:52px;padding:10px 16px;background:rgba(251,244,232,.06);border:1px solid rgba(194,163,85,.75);border-radius:12px;color:#fbf4e8;text-align:left;cursor:pointer;font:inherit}
+.install-btn:active{background:rgba(194,163,85,.22)}
+.install-btn img{width:36px;height:36px;border-radius:8px;flex:none}
+.install-btn .ib-main{flex:1;min-width:0}
+.install-btn .ib-name{display:block;font-weight:700;font-size:15.5px;line-height:1.35}
+.install-btn .ib-sub{display:block;font-size:11px;letter-spacing:.14em;color:#c2a355;margin-top:2px}
+.install-btn .ib-arr{font-size:18px;color:#c2a355;flex:none}
+.install-guide{max-width:848px;margin:10px auto 0;color:#fbf4e8;font-size:13.5px;line-height:1.8;background:rgba(251,244,232,.06);border:1px solid rgba(194,163,85,.45);border-radius:12px;padding:12px 16px}
+.install-guide[hidden]{display:none}
+.install-guide b{color:#c2a355}
+</style>
 </head>
 <body>
+<div class="install-bar" id="installBar" hidden>
+<button class="install-btn" id="installBtn" type="button">
+<img src="icons/icon-192.png" alt="" width="36" height="36">
+<span class="ib-main"><span class="ib-name" id="installName">アプリとしてインストール</span><span class="ib-sub" id="installSub">INSTALL APP — ホーム画面から開けます</span></span>
+<span class="ib-arr" aria-hidden="true" id="installArr">↓</span>
+</button>
+<p class="install-guide" id="installGuide" hidden>画面下（または上）の<b>共有ボタン</b>を押して、<b>「ホーム画面に追加」</b>を選んでください。ホーム画面のアイコンから開くと、この案内は表示されなくなります。</p>
+</div>
 <main id="app"></main>
 <nav class="bottom" aria-label="主な画面"><div class="inner" id="bottomNav"></div></nav>
 <div class="zoom" id="zoom" hidden role="dialog" aria-label="図解の拡大表示">
@@ -1179,6 +1207,71 @@ document.addEventListener("click",function(e){
 });
 try{history.replaceState({navIdx:0},"");}catch(e){}
 render(true);
+</script>
+<script>
+(function(){
+  "use strict";
+  if("serviceWorker" in window.navigator){
+    window.addEventListener("load",function(){
+      window.navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+  var bar=document.getElementById("installBar");
+  var btn=document.getElementById("installBtn");
+  if(!bar||!btn) return;
+  var guide=document.getElementById("installGuide");
+  var nameEl=document.getElementById("installName");
+  var subEl=document.getElementById("installSub");
+  var arrEl=document.getElementById("installArr");
+  function inStandalone(){
+    try{
+      if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches) return true;
+    }catch(e){}
+    return window.navigator.standalone===true; /* iPhone: ホーム画面アイコンから起動 */
+  }
+  if(inStandalone()){ bar.hidden=true; return; }
+  try{
+    var mq=window.matchMedia("(display-mode: standalone)");
+    var onChange=function(e){ if(e.matches||inStandalone()) bar.hidden=true; };
+    if(mq.addEventListener) mq.addEventListener("change",onChange);
+    else if(mq.addListener) mq.addListener(onChange);
+  }catch(e){}
+  var deferred=null;
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault();
+    if(inStandalone()) return;
+    deferred=e;
+    bar.hidden=false;
+  });
+  window.addEventListener("appinstalled",function(){
+    deferred=null;
+    bar.hidden=true;
+  });
+  var ua=(window.navigator&&window.navigator.userAgent)||"";
+  var isIOS=/iPhone|iPad|iPod/i.test(ua)||
+    (window.navigator.platform==="MacIntel"&&window.navigator.maxTouchPoints>1);
+  if(isIOS){
+    /* iPhone/iPad Safariにはbeforeinstallpromptがないので案内を出す。
+       ホーム画面に追加してアイコンから開く(standalone)と上記判定で消える。 */
+    nameEl.textContent="ホーム画面に追加";
+    subEl.textContent="ADD TO HOME SCREEN — アプリのように開けます";
+    arrEl.textContent="＋";
+    bar.hidden=false;
+  }
+  btn.addEventListener("click",function(){
+    if(deferred){
+      var p=deferred; deferred=null;
+      p.prompt();
+      if(p.userChoice&&p.userChoice.then){
+        p.userChoice.then(function(choice){
+          if(choice&&choice.outcome==="accepted") bar.hidden=true;
+        }).catch(function(){});
+      }
+      return;
+    }
+    if(isIOS&&guide) guide.hidden=!guide.hidden;
+  });
+})();
 </script>
 </body>
 </html>
