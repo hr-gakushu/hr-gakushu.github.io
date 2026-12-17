@@ -662,6 +662,55 @@ html[data-theme="dark"] input::placeholder{color:var(--dim);opacity:.85}
 })();
 </script>
 
+<script>
+/* 匿名の利用統計（Abacus）: 合言葉を通った後の「開いた回数」だけを
+   日別と累計で数える。個人を特定する情報・学習データは送らない。
+   本番ドメイン以外（ローカル確認など）では数えない。 */
+(function(){
+  var APP="kanri-kakomon";
+  var NS="hr-gakushu.github.io";
+  if(location.hostname!=="hr-gakushu.github.io") return;
+  if(navigator.webdriver) return;
+  var done=false;
+  function jstDate(){
+    try{
+      var s=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+      if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s.replace(/-/g,"");
+    }catch(e){}
+    var d=new Date(),p=function(n){return (n<10?"0":"")+n;};
+    return ""+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
+  }
+  function hit(key){
+    try{
+      fetch("https://abacus.jasoncameron.dev/hit/"+NS+"/"+key,
+        {mode:"cors",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",keepalive:true})
+        .catch(function(){});
+    }catch(e){}
+  }
+  function count(){
+    if(done) return; done=true;
+    var sk="hr-analytics-counted-"+APP;
+    try{
+      if(sessionStorage.getItem(sk)) return;
+      sessionStorage.setItem(sk,"1");
+    }catch(e){}
+    hit(APP+"-open-"+jstDate());
+    hit(APP+"-open-total");
+  }
+  function passed(){
+    try{ if(localStorage.getItem("hr-gakushu-pass-v1")==="ok") return true; }catch(e){}
+    return !document.getElementById("hr-pass-gate");
+  }
+  if(passed()){ count(); return; }
+  var btn=document.getElementById("hr-pass-btn");
+  var input=document.getElementById("hr-pass-input");
+  function check(){ if(passed()) count(); }
+  if(btn) btn.addEventListener("click",check);
+  if(input) input.addEventListener("keydown",function(e){ if(e.key==="Enter") check(); });
+})();
+</script>
+
+
 <div class="install-bar" id="installBar" hidden>
 <button class="install-btn" id="installBtn" type="button">
 <img src="icons/icon-192.png" alt="" width="36" height="36">
