@@ -24,23 +24,30 @@ body{
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
 h1{font-size:22px;margin:0;color:var(--navy);letter-spacing:.02em}
-.sub{color:var(--dim);font-size:12px;margin:4px 0 18px;line-height:1.6}
+.sub{color:var(--dim);font-size:12px;margin:4px 0 14px;line-height:1.6}
 button{
   font:inherit;font-size:13px;font-weight:700;cursor:pointer;
   background:var(--navy);color:var(--on-navy);border:none;border-radius:999px;
   padding:10px 18px;min-height:44px;flex:none;
 }
 button:disabled{opacity:.5;cursor:default}
+.periods{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.period-btn{
+  background:var(--surface);color:var(--navy);border:1px solid var(--border);
+  padding:8px 16px;min-height:40px;font-size:13px;
+}
+.period-btn.active{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
+.status{color:var(--dim);font-size:12px;min-height:18px;margin:0 0 10px;font-variant-numeric:tabular-nums}
 .total{
   background:var(--navy);color:var(--on-navy);border-radius:var(--radius);
   padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);
   display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;
 }
 .total .label{font-size:13px;font-weight:700;letter-spacing:.06em}
-.total .nums{display:flex;gap:22px;align-items:baseline}
+.total .nums{display:flex;gap:18px;align-items:baseline}
 .total .num{text-align:right}
-.total .num b{font-size:28px;font-variant-numeric:tabular-nums;line-height:1}
-.total .num span{display:block;font-size:11px;opacity:.75;margin-top:3px}
+.total .num b{font-size:24px;font-variant-numeric:tabular-nums;line-height:1}
+.total .num span{display:block;font-size:11px;opacity:.75;margin-top:3px;white-space:nowrap}
 .card{
   background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
   box-shadow:var(--shadow);padding:14px 16px 12px;margin-bottom:12px;
@@ -48,19 +55,22 @@ button:disabled{opacity:.5;cursor:default}
 .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .app-name{font-size:16px;font-weight:700;color:var(--navy)}
 .app-key{font-size:11px;color:var(--dim);margin-left:6px;font-weight:400}
-.nums{display:flex;gap:20px;align-items:baseline}
+.nums{display:flex;gap:16px;align-items:baseline}
 .nums .num{text-align:right}
-.nums .num b{font-size:24px;font-variant-numeric:tabular-nums;line-height:1;color:var(--navy)}
+.nums .num b{font-size:21px;font-variant-numeric:tabular-nums;line-height:1;color:var(--navy)}
 .nums .num.today b{color:var(--gold-deep)}
-.nums .num span{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.nums .num span{display:block;font-size:11px;color:var(--dim);margin-top:3px;white-space:nowrap}
 .chart{display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:14px;border-bottom:1px solid var(--border)}
+.chart.dense{gap:2px}
 .bar-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-.bar-val{font-size:11px;font-variant-numeric:tabular-nums;color:var(--dim);margin-bottom:3px;line-height:1}
+.bar-val{font-size:11px;font-variant-numeric:tabular-nums;color:var(--dim);margin-bottom:3px;line-height:1;white-space:nowrap}
 .bar{width:100%;max-width:38px;background:var(--navy);border-radius:4px 4px 0 0;min-height:2px}
+.chart.dense .bar{max-width:none;border-radius:2px 2px 0 0}
 .bar.today{background:var(--gold)}
 .bar.none{background:var(--border)}
 .days{display:flex;gap:6px;margin-top:5px}
-.days span{flex:1 1 0;min-width:0;text-align:center;font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums}
+.days.dense{gap:2px}
+.days span{flex:1 1 0;min-width:0;text-align:center;font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
 .days span.today{color:var(--gold-deep);font-weight:700}
 footer{color:var(--dim);font-size:11px;line-height:1.7;margin-top:18px}
 </style>
@@ -73,10 +83,14 @@ footer{color:var(--dim);font-size:11px;line-height:1.7;margin-top:18px}
   </header>
   <p class="sub">合言葉を通ってアプリを開いた回数（匿名カウンター）。<span id="updated"></span></p>
 
+  <nav class="periods" id="periods" aria-label="期間"></nav>
+  <p class="status" id="status" role="status"></p>
+
   <section class="total" aria-label="合計">
     <div class="label">5アプリ合計</div>
     <div class="nums">
       <div class="num"><b id="sum-total">—</b><span>累計</span></div>
+      <div class="num"><b id="sum-period">—</b><span id="sum-period-label">直近7日</span></div>
       <div class="num"><b id="sum-today">—</b><span>今日</span></div>
     </div>
   </section>
@@ -85,6 +99,7 @@ footer{color:var(--dim);font-size:11px;line-height:1.7;margin-top:18px}
 
   <footer>
     数え方：合言葉通過後にアプリを開いたセッションを1回と数えます。個人情報や学習データは集めていません。<br>
+    期間のグラフは、7日・1ヶ月が日別、3ヶ月が週別、半年・1年が月別の集計です。<br>
     「—」は読み込みに失敗した項目です。0は、その日の記録がまだ無いことを示します。
   </footer>
 </div>
@@ -100,24 +115,99 @@ footer{color:var(--dim);font-size:11px;line-height:1.7;margin-top:18px}
     { key: "kanri-chokuzen40",  name: "管理栄養士 直前40" },
     { key: "kanri-kakomon",     name: "管理栄養士 過去問" }
   ];
+  var PERIODS = [
+    { id: "7d", label: "7日",   months: 0,  days: 7, agg: "day"   },
+    { id: "1m", label: "1ヶ月", months: 1,  days: 0, agg: "day"   },
+    { id: "3m", label: "3ヶ月", months: 3,  days: 0, agg: "week"  },
+    { id: "6m", label: "半年",  months: 6,  days: 0, agg: "month" },
+    { id: "1y", label: "1年",   months: 12, days: 0, agg: "month" }
+  ];
+  var CONCURRENCY = 6;
 
-  function last7Days(){
+  /* ---------- 日付（JST） ---------- */
+  function jstToday(){
     var now = new Date();
     var jst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+    return new Date(jst.getFullYear(), jst.getMonth(), jst.getDate());
+  }
+  function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function addMonthsClamped(d, n){
+    var day = d.getDate();
+    var t = new Date(d.getFullYear(), d.getMonth() + n, 1);
+    var last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    t.setDate(Math.min(day, last));
+    return t;
+  }
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+
+  /* 期間内の全日付（古い順、末尾が今日） */
+  function periodDays(period){
+    var today = jstToday();
+    var start;
+    if (period.days) start = addDays(today, -(period.days - 1));
+    else start = addDays(addMonthsClamped(today, -period.months), 1);
     var days = [];
-    for (var i = 6; i >= 0; i--){
-      var d = new Date(jst.getFullYear(), jst.getMonth(), jst.getDate() - i);
-      var y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate();
+    for (var d = start; d <= today; d = addDays(d, 1)){
       days.push({
-        key: String(y) + (m < 10 ? "0" : "") + m + (dd < 10 ? "0" : "") + dd,
-        label: m + "/" + dd,
-        today: i === 0
+        date: d,
+        key: String(d.getFullYear()) + pad2(d.getMonth() + 1) + pad2(d.getDate()),
+        label: (d.getMonth() + 1) + "/" + d.getDate(),
+        today: d.getTime() === today.getTime()
       });
     }
     return days;
   }
 
-  function fetchCount(key){
+  /* 日付列をグラフの棒（日別／週別／月別）にまとめる */
+  function makeBuckets(days, agg){
+    var groups = [];
+    if (agg === "day"){
+      days.forEach(function(d){ groups.push([d]); });
+    } else if (agg === "week"){
+      /* 今日を含む直近7日を最後の週にして、後ろから7日ずつ区切る */
+      for (var end = days.length; end > 0; end -= 7){
+        groups.unshift(days.slice(Math.max(0, end - 7), end));
+      }
+    } else { /* month */
+      var cur = null, curKey = "";
+      days.forEach(function(d){
+        var k = d.date.getFullYear() + "-" + d.date.getMonth();
+        if (k !== curKey){ cur = []; curKey = k; groups.push(cur); }
+        cur.push(d);
+      });
+    }
+    return groups.map(function(g, i){
+      var first = g[0], last = g[g.length - 1];
+      var label;
+      if (agg === "month"){
+        label = (first.date.getMonth() + 1) + "月";
+        if (i === 0 && groups.length > 7) label = "'" + String(first.date.getFullYear()).slice(2) + "/" + label;
+      } else {
+        label = first.label;
+      }
+      return {
+        days: g,
+        label: label,
+        current: last.today,
+        startIndex: days.indexOf(first)
+      };
+    });
+  }
+
+  /* 軸ラベルの間引き */
+  function showLabel(i, n, agg){
+    if (n <= 7) return true;
+    if (agg === "month") return true;              /* 最大13本、M月は短い */
+    if (n <= 14) return i % 2 === 0 || i === n - 1; /* 週別 約13本 */
+    return i % 5 === 0 || i === n - 1;              /* 日別 約30本 */
+  }
+
+  /* ---------- 取得（並列制限＋ページ内キャッシュ） ---------- */
+  var cache = {};   /* key -> Promise<数値|null> */
+  var queue = [];
+  var active = 0;
+
+  function doFetch(key){
     return fetch("https://abacus.jasoncameron.dev/info/" + NS + "/" + key,
                  { mode: "cors", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" })
       .then(function(res){
@@ -130,76 +220,170 @@ footer{color:var(--dim);font-size:11px;line-height:1.7;margin-top:18px}
       })
       .catch(function(){ return null; });
   }
+  function pump(){
+    while (active < CONCURRENCY && queue.length){
+      var job = queue.shift();
+      active++;
+      doFetch(job.key).then(function(v){
+        active--;
+        job.resolve(v);
+        pump();
+      });
+    }
+  }
+  function fetchCount(key){
+    if (!cache[key]){
+      cache[key] = new Promise(function(resolve){
+        queue.push({ key: key, resolve: resolve });
+        pump();
+      });
+    }
+    return cache[key];
+  }
 
   function fmt(v){ return v === null ? "—" : v.toLocaleString("ja-JP"); }
 
+  /* ---------- 表示 ---------- */
   var main = document.getElementById("apps");
   var reloadBtn = document.getElementById("reload");
+  var statusEl = document.getElementById("status");
+  var periodsEl = document.getElementById("periods");
+  var currentPeriod = PERIODS[0];
+  var generation = 0;
 
-  function renderCard(app, days){
+  PERIODS.forEach(function(p){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "period-btn" + (p === currentPeriod ? " active" : "");
+    b.textContent = p.label;
+    b.setAttribute("aria-pressed", p === currentPeriod ? "true" : "false");
+    b.addEventListener("click", function(){
+      if (p === currentPeriod) return;
+      currentPeriod = p;
+      Array.prototype.forEach.call(periodsEl.children, function(el, i){
+        el.className = "period-btn" + (PERIODS[i] === p ? " active" : "");
+        el.setAttribute("aria-pressed", PERIODS[i] === p ? "true" : "false");
+      });
+      load();
+    });
+    periodsEl.appendChild(b);
+  });
+
+  function renderCard(app, buckets, period){
+    var dense = buckets.length > 14;
     var card = document.createElement("section");
     card.className = "card";
     var bars = "", labels = "";
-    days.forEach(function(d){
-      bars += '<div class="bar-col"><div class="bar-val">—</div>' +
+    buckets.forEach(function(bk, i){
+      bars += '<div class="bar-col"><div class="bar-val"></div>' +
               '<div class="bar none" style="height:2px"></div></div>';
-      labels += '<span' + (d.today ? ' class="today"' : "") + ">" + d.label + "</span>";
+      var show = showLabel(i, buckets.length, period.agg);
+      labels += '<span' + (bk.current ? ' class="today"' : "") + ">" +
+                (show ? bk.label : "") + "</span>";
     });
     card.innerHTML =
       '<div class="card-head">' +
         '<div class="app-name">' + app.name + '<span class="app-key">' + app.key + "</span></div>" +
         '<div class="nums">' +
           '<div class="num"><b data-total>—</b><span>累計</span></div>' +
+          '<div class="num"><b data-period>—</b><span>直近' + period.label + "</span></div>" +
           '<div class="num today"><b data-today>—</b><span>今日</span></div>' +
         "</div>" +
       "</div>" +
-      '<div class="chart">' + bars + "</div>" +
-      '<div class="days">' + labels + "</div>";
+      '<div class="chart' + (dense ? " dense" : "") + '">' + bars + "</div>" +
+      '<div class="days' + (dense ? " dense" : "") + '">' + labels + "</div>";
     main.appendChild(card);
     return card;
   }
 
-  function fillChart(card, values, days){
-    var max = 0;
-    values.forEach(function(v){ if (v !== null && v > max) max = v; });
+  function fillChart(card, bucketValues, buckets){
+    var max = 0, maxIndex = -1;
+    bucketValues.forEach(function(v, i){
+      if (v !== null && v > max){ max = v; maxIndex = i; }
+    });
+    var showAllValues = bucketValues.length <= 14;
     var cols = card.querySelectorAll(".bar-col");
-    values.forEach(function(v, i){
+    bucketValues.forEach(function(v, i){
       var col = cols[i];
       var val = col.querySelector(".bar-val");
       var bar = col.querySelector(".bar");
-      val.textContent = fmt(v);
+      val.textContent = (showAllValues || i === maxIndex || i === bucketValues.length - 1)
+        ? fmt(v) : "";
       if (v === null || v === 0){
         bar.className = "bar none";
         bar.style.height = "2px";
       } else {
-        bar.className = "bar" + (days[i].today ? " today" : "");
+        bar.className = "bar" + (buckets[i].current ? " today" : "");
         bar.style.height = Math.max(4, Math.round(v / max * 44)) + "px";
       }
     });
   }
 
   function load(){
+    var period = currentPeriod;
+    var gen = ++generation;
+    var days = periodDays(period);
+    var buckets = makeBuckets(days, period.agg);
+
     reloadBtn.disabled = true;
     main.innerHTML = "";
     document.getElementById("sum-total").textContent = "—";
+    document.getElementById("sum-period").textContent = "—";
     document.getElementById("sum-today").textContent = "—";
-    var days = last7Days();
-    var sumTotal = 0, sumToday = 0, anyTotal = false, anyToday = false;
+    document.getElementById("sum-period-label").textContent = "直近" + period.label;
+
+    var totalTasks = APPS.length * (days.length + 1);
+    var doneTasks = 0;
+    function progress(){
+      doneTasks++;
+      if (gen === generation){
+        statusEl.textContent = "読み込み中… " + doneTasks + " / " + totalTasks;
+      }
+    }
+    statusEl.textContent = "読み込み中… 0 / " + totalTasks;
+
+    var sumTotal = 0, sumPeriod = 0, sumToday = 0;
+    var anyTotal = false, anyPeriod = false, anyToday = false;
     var pending = [];
 
     APPS.forEach(function(app){
-      var card = renderCard(app, days);
+      var card = renderCard(app, buckets, period);
       var totalEl = card.querySelector("[data-total]");
+      var periodEl = card.querySelector("[data-period]");
       var todayEl = card.querySelector("[data-today]");
 
       pending.push(fetchCount(app.key + "-open-total").then(function(v){
+        progress();
+        if (gen !== generation) return;
         totalEl.textContent = fmt(v);
         if (v !== null){ sumTotal += v; anyTotal = true; }
       }));
 
-      var dayFetches = days.map(function(d){ return fetchCount(app.key + "-open-" + d.key); });
+      var dayFetches = days.map(function(d){
+        return fetchCount(app.key + "-open-" + d.key).then(function(v){
+          progress();
+          return v;
+        });
+      });
       pending.push(Promise.all(dayFetches).then(function(values){
-        fillChart(card, values, days);
+        if (gen !== generation) return;
+        var bucketValues = buckets.map(function(bk){
+          var sum = 0, any = false;
+          bk.days.forEach(function(d){
+            var v = values[days.indexOf(d)];
+            if (v !== null){ sum += v; any = true; }
+          });
+          return any ? sum : null;
+        });
+        fillChart(card, bucketValues, buckets);
+
+        var periodSum = 0, anyDay = false;
+        values.forEach(function(v){
+          if (v !== null){ periodSum += v; anyDay = true; }
+        });
+        periodEl.textContent = anyDay ? fmt(periodSum) : "—";
+        if (anyDay){ sumPeriod += periodSum; anyPeriod = true; }
+
         var today = values[values.length - 1];
         todayEl.textContent = fmt(today);
         if (today !== null){ sumToday += today; anyToday = true; }
@@ -207,16 +391,22 @@ footer{color:var(--dim);font-size:11px;line-height:1.7;margin-top:18px}
     });
 
     Promise.all(pending).then(function(){
+      if (gen !== generation) return;
       document.getElementById("sum-total").textContent = anyTotal ? fmt(sumTotal) : "—";
+      document.getElementById("sum-period").textContent = anyPeriod ? fmt(sumPeriod) : "—";
       document.getElementById("sum-today").textContent = anyToday ? fmt(sumToday) : "—";
       var now = new Date();
       document.getElementById("updated").textContent =
         "最終更新 " + now.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }) + "。";
+      statusEl.textContent = "";
       reloadBtn.disabled = false;
     });
   }
 
-  reloadBtn.addEventListener("click", load);
+  reloadBtn.addEventListener("click", function(){
+    cache = {};   /* 更新ボタンでは取り直す。期間切替ではキャッシュを使う */
+    load();
+  });
   load();
 })();
 </script>
