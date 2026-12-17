@@ -616,6 +616,52 @@ html[data-theme="dark"] input::placeholder{color:var(--dim);opacity:.85}
 </style>
 </head>
 <body>
+<!-- hr-gakushu passphrase gate -->
+<style>
+#hr-pass-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--bg,#fff);color:var(--text,#1b2329);padding:24px}
+#hr-pass-gate .box{max-width:360px;width:100%;text-align:center;border:1px solid var(--border,#e4ded1);border-radius:16px;padding:28px 22px;background:var(--surface,#fff)}
+#hr-pass-gate h1{font-size:19px;margin:0 0 10px}
+#hr-pass-gate p{font-size:14px;line-height:1.7;color:var(--dim,#5f6b72);margin:0 0 18px}
+#hr-pass-gate input{width:100%;box-sizing:border-box;font-size:17px;padding:12px;border:1px solid var(--border,#ccc);border-radius:10px;text-align:center;background:var(--bg,#fff);color:var(--text,#1b2329)}
+#hr-pass-gate button{width:100%;margin-top:12px;font-size:16px;font-weight:700;padding:13px;border:none;border-radius:10px;background:var(--navy,#0b2d39);color:#fbf4e8;cursor:pointer}
+#hr-pass-gate .err{display:none;color:#b3402e;font-size:13px;margin-top:10px}
+</style>
+<div id="hr-pass-gate" hidden>
+  <div class="box">
+    <h1>購入者特典アプリ</h1>
+    <p>本書の巻末案内ページに書かれた合言葉を入力してください。一度入力すれば、この端末では次から聞かれません。</p>
+    <input id="hr-pass-input" type="text" autocomplete="off" autocapitalize="off" placeholder="合言葉">
+    <button id="hr-pass-btn" type="button">開く</button>
+    <div class="err" id="hr-pass-err">合言葉が違います。巻末の案内ページを確認してください。</div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY="hr-gakushu-pass-v1";
+  var OK=["gokaku41"];
+  function norm(s){return (s||"").replace(/[\s　]/g,"").toLowerCase();}
+  var gate=document.getElementById("hr-pass-gate");
+  try{ if(localStorage.getItem(KEY)==="ok") return; }catch(e){}
+  gate.hidden=false;
+  document.documentElement.style.overflow="hidden";
+  var input=document.getElementById("hr-pass-input");
+  var err=document.getElementById("hr-pass-err");
+  function tryOpen(){
+    if(OK.indexOf(norm(input.value))>=0){
+      try{ localStorage.setItem(KEY,"ok"); }catch(e){}
+      gate.remove();
+      document.documentElement.style.overflow="";
+    }else{
+      err.style.display="block";
+      input.select();
+    }
+  }
+  document.getElementById("hr-pass-btn").addEventListener("click",tryOpen);
+  input.addEventListener("keydown",function(e){ if(e.key==="Enter") tryOpen(); });
+  setTimeout(function(){ input.focus(); },50);
+})();
+</script>
+
 <div class="install-bar" id="installBar" hidden>
 <button class="install-btn" id="installBtn" type="button">
 <img src="icons/icon-192.png" alt="" width="36" height="36">
