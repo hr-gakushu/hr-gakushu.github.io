@@ -438,6 +438,99 @@ nav.bottom button.active{color:var(--gold-bright)}
 </style>
 </head>
 <body>
+<!-- hr-gakushu passphrase gate -->
+<style>
+#hr-pass-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--bg,#eef1f3);color:var(--ink,#1a2429);padding:24px}
+#hr-pass-gate .box{max-width:360px;width:100%;text-align:center;border:1px solid var(--line,#d3dde1);border-radius:16px;padding:28px 22px;background:var(--paper,#fff)}
+#hr-pass-gate h1{font-size:19px;margin:0 0 10px}
+#hr-pass-gate p{font-size:14px;line-height:1.7;color:var(--dim,#5c6b73);margin:0 0 18px}
+#hr-pass-gate input{width:100%;box-sizing:border-box;font-size:17px;padding:12px;border:1px solid var(--line,#ccc);border-radius:10px;text-align:center;background:var(--bg,#eef1f3);color:var(--ink,#1a2429)}
+#hr-pass-gate button{width:100%;margin-top:12px;font-size:16px;font-weight:700;padding:13px;border:none;border-radius:10px;background:var(--navy,#0b2d39);color:#fbf4e8;cursor:pointer}
+#hr-pass-gate .err{display:none;color:#b3402e;font-size:13px;margin-top:10px}
+</style>
+<div id="hr-pass-gate" hidden>
+  <div class="box">
+    <h1>購入者特典アプリ</h1>
+    <p>本書の最終ページに書かれた合言葉を入力してください。一度入力すれば、この端末では次から聞かれません。</p>
+    <input id="hr-pass-input" type="text" autocomplete="off" autocapitalize="off" placeholder="合言葉">
+    <button id="hr-pass-btn" type="button">開く</button>
+    <div class="err" id="hr-pass-err">合言葉が違います。本書の最終ページを確認してください。</div>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY="hr-gakushu-pass-v1";
+  var OK=["gokaku41"];
+  function norm(s){return (s||"").replace(/[\s　]/g,"").toLowerCase();}
+  var gate=document.getElementById("hr-pass-gate");
+  try{ if(localStorage.getItem(KEY)==="ok") return; }catch(e){}
+  gate.hidden=false;
+  document.documentElement.style.overflow="hidden";
+  var input=document.getElementById("hr-pass-input");
+  var err=document.getElementById("hr-pass-err");
+  function tryOpen(){
+    if(OK.indexOf(norm(input.value))>=0){
+      try{ localStorage.setItem(KEY,"ok"); }catch(e){}
+      gate.remove();
+      document.documentElement.style.overflow="";
+    }else{
+      err.style.display="block";
+      input.select();
+    }
+  }
+  document.getElementById("hr-pass-btn").addEventListener("click",tryOpen);
+  input.addEventListener("keydown",function(e){ if(e.key==="Enter") tryOpen(); });
+  setTimeout(function(){ input.focus(); },50);
+})();
+</script>
+
+<script>
+/* 匿名の利用統計（Abacus）: 合言葉を通った後の「開いた回数」だけを
+   日別と累計で数える。個人を特定する情報・学習データは送らない。
+   本番ドメイン以外（ローカル確認など）では数えない。 */
+(function(){
+  var APP="kanri-chokuzen40";
+  var NS="hr-gakushu.github.io";
+  if(location.hostname!=="hr-gakushu.github.io") return;
+  if(navigator.webdriver) return;
+  var done=false;
+  function jstDate(){
+    try{
+      var s=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+      if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s.replace(/-/g,"");
+    }catch(e){}
+    var d=new Date(),p=function(n){return (n<10?"0":"")+n;};
+    return ""+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
+  }
+  function hit(key){
+    try{
+      fetch("https://abacus.jasoncameron.dev/hit/"+NS+"/"+key,
+        {mode:"cors",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",keepalive:true})
+        .catch(function(){});
+    }catch(e){}
+  }
+  function count(){
+    if(done) return; done=true;
+    var sk="hr-analytics-counted-"+APP;
+    try{
+      if(sessionStorage.getItem(sk)) return;
+      sessionStorage.setItem(sk,"1");
+    }catch(e){}
+    hit(APP+"-open-"+jstDate());
+    hit(APP+"-open-total");
+  }
+  function passed(){
+    try{ if(localStorage.getItem("hr-gakushu-pass-v1")==="ok") return true; }catch(e){}
+    return !document.getElementById("hr-pass-gate");
+  }
+  if(passed()){ count(); return; }
+  var btn=document.getElementById("hr-pass-btn");
+  var input=document.getElementById("hr-pass-input");
+  function check(){ if(passed()) count(); }
+  if(btn) btn.addEventListener("click",check);
+  if(input) input.addEventListener("keydown",function(e){ if(e.key==="Enter") check(); });
+})();
+</script>
 <div class="install-bar" id="installBar" hidden>
 <button class="install-btn" id="installBtn" type="button">
 <img src="icons/icon-192.png" alt="" width="36" height="36">
