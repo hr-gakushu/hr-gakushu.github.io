@@ -7,9 +7,9 @@
 <meta name="theme-color" id="theme-color" content="#ffffff">
 <script>
 (function(){
-  var c="auto";
-  try{ c=localStorage.getItem("kanri-hard-mock-theme-v1")||"auto"; }catch(e){}
-  if(c!=="auto"&&c!=="light"&&c!=="dark") c="auto";
+  var c="light";
+  try{ c=localStorage.getItem("kanri-hard-mock-theme-v1")||"light"; }catch(e){}
+  if(c!=="auto"&&c!=="light"&&c!=="dark") c="light";
   var dark=c==="dark"||(c==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.themeChoice=c;
   document.documentElement.dataset.theme=dark?"dark":"light";
@@ -1026,8 +1026,8 @@ function renderTabs(){
   document.body.classList.toggle("playing", view.name==="practice"||view.name==="exam");
 }
 /* ===== 表示テーマ（端末に合わせる／ライト／ダーク） ===== */
-let themeChoice=document.documentElement.dataset.themeChoice||"auto";
-if(themeChoice!=="auto"&&themeChoice!=="light"&&themeChoice!=="dark") themeChoice="auto";
+let themeChoice=document.documentElement.dataset.themeChoice||"light";
+if(themeChoice!=="auto"&&themeChoice!=="light"&&themeChoice!=="dark") themeChoice="light";
 function resolvedTheme(){
   return themeChoice==="dark"||(themeChoice==="auto"&&window.matchMedia
     &&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
