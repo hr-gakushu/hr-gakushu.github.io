@@ -2158,7 +2158,7 @@ function renderBrowse(){
     return true;
   });
   let h='<main class="wrap"><div class="sec-title"><h2>問題一覧</h2><span class="right">'+list.length+'問</span></div>'
-    +'<div class="search-box"><input id="browse-q" type="search" placeholder="キーワード検索（例：葛根湯、指定濫用防止、模試第30問）" value="'+esc(browse.query)+'" aria-label="問題検索"></div>'
+    +'<div class="search-box"><input id="browse-q" type="search" placeholder="キーワード検索（例：葛根湯、指定濫用防止）" value="'+esc(browse.query)+'" aria-label="問題検索"></div>'
     +'<div class="seg">'+filters.map(f=>'<button type="button" class="'+(browse.filter===f[0]?"on":"")+'" data-act="browse-filter" data-f="'+f[0]+'">'+f[1]+'</button>').join("")+'</div>'
     +'<div class="seg"><button type="button" class="'+(!browse.subject?"on":"")+'" data-act="browse-subject" data-s="">全章</button>'
     +DATA.subjects.map(s=>'<button type="button" class="'+(browse.subject===s.name?"on":"")+'" data-act="browse-subject" data-s="'+esc(s.name)+'">'+esc(s.name)+'</button>').join("")+'</div>';
