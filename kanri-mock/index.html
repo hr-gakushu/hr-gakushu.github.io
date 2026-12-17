@@ -448,7 +448,7 @@ footer .brand{letter-spacing:.3em;font-weight:900;color:var(--gold-deep)}
 /* 戻った先で、前に押した項目が分かる印 */
 .return-flash{outline:3px solid var(--gold)!important;outline-offset:3px}
 /* 表示テーマ切替 */
-.theme-switch{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+ruby{ruby-align:center} rt{font-size:.52em;letter-spacing:0;opacity:.85;font-weight:400} .theme-switch{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
 .theme-switch .lbl{font-size:12px;font-weight:900;color:var(--dim);letter-spacing:.08em}
 .theme-seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;padding:3px;background:var(--surface);gap:2px}
 .theme-seg button{border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--dim);min-height:34px;white-space:nowrap}
@@ -816,6 +816,40 @@ function isNumericCell(text){
   return /^[約]?\d[\d,.]*(?:\s*[／\/]\s*\d[\d,.]*)*\s*(?:〜\s*\d[\d,.]*)?\s*(?:以下|以上|未満|超)?\s*(?:[A-Za-z%％\/²³µ・]+)?$/.test(t)
     || /^\d[\d,.]*\s*(?:〜\s*\d[\d,.]*)?\s*(?:kcal|kg|g|mg|cm|mmHg|mEq\/L|mg\/dL|g\/dL|%|％|名|人|問|分|日|歳)$/.test(t);
 }
+/* ===== ふりがな表示（難しい専門用語だけ・切り替え式・既定オフ） =====
+   読みが割れる語・文脈で読みが変わる語は辞書に入れていない。
+   描画時にだけルビを付け、元データ・採点・選択肢の対応は変えない。 */
+const FURIGANA_KEY="kanri-hard-mock-furigana-v1";
+let furiganaOn=false;
+try{ furiganaOn=localStorage.getItem(FURIGANA_KEY)==="on"; }catch(e){}
+const RUBY_TERMS=[["副甲状腺機能亢進症","ふくこうじょうせんきのうこうしんしょう"],["慢性閉塞性肺疾患","まんせいへいそくせいはいしっかん"],["甲状腺機能亢進症","こうじょうせんきのうこうしんしょう"],["乳酸脱水素酵素","にゅうさんだっすいそこうそ"],["加水分解酵素","かすいぶんかいこうそ"],["鉄欠乏性貧血","てつけつぼうせいひんけつ"],["中鎖脂肪酸","ちゅうさしぼうさん"],["嚥下調整食","えんげちょうせいしょく"],["妊娠糖尿病","にんしんとうにょうびょう"],["慢性腎臓病","まんせいじんぞうびょう"],["気管支喘息","きかんしぜんそく"],["短鎖脂肪酸","たんさしぼうさん"],["肝機能障害","かんきのうしょうがい"],["脂肪酸合成","しぼうさんごうせい"],["脂質異常症","ししついじょうしょう"],["脱水素酵素","だっすいそこうそ"],["腎機能障害","じんきのうしょうがい"],["褐色細胞腫","かっしょくさいぼうしゅ"],["誤嚥性肺炎","ごえんせいはいえん"],["酸化防止剤","さんかぼうしざい"],["酸塩基平衡","さんえんきへいこう"],["長鎖脂肪酸","ちょうさしぼうさん"],["飽和脂肪酸","ほうわしぼうさん"],["予防接種","よぼうせっしゅ"],["交感神経","こうかんしんけい"],["凝固因子","ぎょうこいんし"],["副甲状腺","ふくこうじょうせん"],["加水分解","かすいぶんかい"],["動脈硬化","どうみゃくこうか"],["合成酵素","ごうせいこうそ"],["嚥下障害","えんげしょうがい"],["塩基配列","えんきはいれつ"],["好塩基球","こうえんききゅう"],["尿素窒素","にょうそちっそ"],["常染色体","じょうせんしょくたい"],["慢性膵炎","まんせいすいえん"],["末梢神経","まっしょうしんけい"],["毛細血管","もうさいけっかん"],["泡沫細胞","ほうまつさいぼう"],["破骨細胞","はこつさいぼう"],["肥満細胞","ひまんさいぼう"],["脂肪分解","しぼうぶんかい"],["血液透析","けつえきとうせき"],["視床下部","ししょうかぶ"],["転移酵素","てんいこうそ"],["骨粗鬆症","こつそしょうしょう"],["骨芽細胞","こつがさいぼう"],["骨軟化症","こつなんかしょう"],["下垂体","かすいたい"],["乳化剤","にゅうかざい"],["代謝性","たいしゃせい"],["低栄養","ていえいよう"],["保存料","ほぞんりょう"],["内視鏡","ないしきょう"],["冠動脈","かんどうみゃく"],["凝固剤","ぎょうこざい"],["原発性","げんぱつせい"],["呼吸性","こきゅうせい"],["増粘剤","ぞうねんざい"],["壊血病","かいけつびょう"],["大腿骨","だいたいこつ"],["好中球","こうちゅうきゅう"],["好酸球","こうさんきゅう"],["寄生虫","きせいちゅう"],["寛解期","かんかいき"],["平滑筋","へいかつきん"],["心不全","しんふぜん"],["思春期","ししゅんき"],["悪液質","あくえきしつ"],["感受性","かんじゅせい"],["敗血症","はいけつしょう"],["新生児","しんせいじ"],["有病率","ゆうびょうりつ"],["染色体","せんしょくたい"],["気管支","きかんし"],["浸透圧","しんとうあつ"],["甘味料","かんみりょう"],["甲状腺","こうじょうせん"],["症候群","しょうこうぐん"],["白血球","はっけっきゅう"],["皮膚炎","ひふえん"],["着色料","ちゃくしょくりょう"],["糖尿病","とうにょうびょう"],["糖新生","とうしんせい"],["罹患率","りかんりつ"],["肝細胞","かんさいぼう"],["肺水腫","はいすいしゅ"],["肺静脈","はいじょうみゃく"],["胆汁酸","たんじゅうさん"],["脂肪肝","しぼうかん"],["脂肪酸","しぼうさん"],["脳神経","のうしんけい"],["腎不全","じんふぜん"],["血友病","けつゆうびょう"],["血小板","けっしょうばん"],["補酵素","ほこうそ"],["解糖系","かいとうけい"],["赤血球","せっけっきゅう"],["遺伝子","いでんし"],["電解質","でんかいしつ"],["食中毒","しょくちゅうどく"],["骨格筋","こっかくきん"],["下痢","げり"],["下腿","かたい"],["乳児","にゅうじ"],["乳化","にゅうか"],["乳腺","にゅうせん"],["乳酸","にゅうさん"],["亜鉛","あえん"],["亢進","こうしん"],["代謝","たいしゃ"],["優性","ゆうせい"],["免疫","めんえき"],["再発","さいはつ"],["凝固","ぎょうこ"],["出納","すいとう"],["出血","しゅっけつ"],["分泌","ぶんぴつ"],["副腎","ふくじん"],["劣性","れっせい"],["動悸","どうき"],["動脈","どうみゃく"],["収縮","しゅうしゅく"],["合併","がっぺい"],["同化","どうか"],["味噌","みそ"],["味覚","みかく"],["咀嚼","そしゃく"],["咽頭","いんとう"],["唾液","だえき"],["喘息","ぜんそく"],["嘔吐","おうと"],["嚥下","えんげ"],["回腸","かいちょう"],["基質","きしつ"],["増悪","ぞうあく"],["変性","へんせい"],["大腿","だいたい"],["妊婦","にんぷ"],["子宮","しきゅう"],["学童","がくどう"],["寛解","かんかい"],["小児","しょうに"],["尿素","にょうそ"],["尿酸","にょうさん"],["幼児","ようじ"],["弛緩","しかん"],["心筋","しんきん"],["心臓","しんぞう"],["必須","ひっす"],["抗体","こうたい"],["授乳","じゅにゅう"],["排泄","はいせつ"],["摂食","せっしょく"],["曝露","ばくろ"],["欠乏","けつぼう"],["殺菌","さっきん"],["毒素","どくそ"],["浮腫","ふしゅ"],["浸潤","しんじゅん"],["消毒","しょうどく"],["溶血","ようけつ"],["燻製","くんせい"],["狭窄","きょうさく"],["球菌","きゅうきん"],["異化","いか"],["粘膜","ねんまく"],["結核","けっかく"],["網膜","もうまく"],["罹患","りかん"],["肝炎","かんえん"],["肝臓","かんぞう"],["肺炎","はいえん"],["肺胞","はいほう"],["胆汁","たんじゅう"],["脚気","かっけ"],["脱水","だっすい"],["脳症","のうしょう"],["腎臓","じんぞう"],["腐敗","ふはい"],["腫瘍","しゅよう"],["腰椎","ようつい"],["腹痛","ふくつう"],["腹部","ふくぶ"],["膵炎","すいえん"],["膵臓","すいぞう"],["芽胞","がほう"],["萎縮","いしゅく"],["葉酸","ようさん"],["虚血","きょけつ"],["血栓","けっせん"],["血清","けっせい"],["血漿","けっしょう"],["褥瘡","じょくそう"],["角膜","かくまく"],["誤嚥","ごえん"],["貧血","ひんけつ"],["踵骨","しょうこつ"],["転移","てんい"],["逆流","ぎゃくりゅう"],["透析","とうせき"],["造影","ぞうえい"],["過剰","かじょう"],["還元","かんげん"],["酢酸","さくさん"],["酪酸","らくさん"],["酵素","こうそ"],["醤油","しょうゆ"],["門脈","もんみゃく"],["閉塞","へいそく"],["静脈","じょうみゃく"],["頭蓋","ずがい"],["飢餓","きが"]];
+const RUBY_RE=new RegExp(RUBY_TERMS.map(function(t){return t[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}).join("|"),"g");
+const RUBY_MAP={}; RUBY_TERMS.forEach(function(t){ RUBY_MAP[t[0]]=t[1]; });
+function rubyHtml(html){
+  if(!furiganaOn) return html;
+  return String(html).split(/(<[^>]+>)/g).map(function(part){
+    if(part.charAt(0)==="<") return part;
+    return part.replace(RUBY_RE,function(m){ return "<ruby>"+m+"<rt>"+RUBY_MAP[m]+"</rt></ruby>"; });
+  }).join("");
+}
+function setFuriganaOn(on){
+  furiganaOn=!!on;
+  try{ localStorage.setItem(FURIGANA_KEY,furiganaOn?"on":"off"); }catch(e){}
+  document.querySelectorAll('[data-act="furigana"]').forEach(function(b){
+    var sel=(b.dataset.furigana==="on")===furiganaOn;
+    b.classList.toggle("on",sel); b.setAttribute("aria-pressed",sel);
+  });
+  var y=window.scrollY||0;
+  if(typeof render==="function") render();
+  window.scrollTo(0,y);
+}
+function furiganaSwitchHtml(){
+  var opts=[["on","付ける"],["off","付けない"]];
+  return '<div class="theme-switch"><span class="lbl">ふりがな表示</span><span class="theme-seg" role="group" aria-label="ふりがな表示">'
+    +opts.map(function(o){ var sel=(o[0]==="on")===furiganaOn;
+      return '<button type="button" class="'+(sel?"on":"")+'" data-act="furigana" data-furigana="'+o[0]+'" aria-pressed="'+sel+'">'+o[1]+'</button>'; }).join("")
+    +'</span></div>';
+}
 function formatProse(text){
   let html=esc(text)
     .replace(/(（\d+\/\d+問着手）)/g,'<span class="nobr">$1</span>')
@@ -824,7 +858,7 @@ function formatProse(text){
       '<span class="nobr">$1</span>');
   html=html.split(/(<[^>]+>)/g).map(part=>part.charAt(0)==="<"?part:
     part.replace(/([A-Za-z][A-Za-z0-9]*(?:[-\/][A-Za-z0-9]+)*)/g,'<span class="nobr">$1</span>')).join("");
-  return html;
+  return rubyHtml(html);
 }
 function formatCellText(text){
   let html=esc(text)
@@ -839,7 +873,7 @@ function formatCellText(text){
   /* mmHg・AWGS・BMIなど英字の語は途中で折らない */
   html=html.split(/(<[^>]+>)/g).map(part=>part.charAt(0)==="<"?part:
     part.replace(/([A-Za-z][A-Za-z0-9]*(?:[-/][A-Za-z0-9]+)*)/g,'<span class="nobr">$1</span>')).join("");
-  return html;
+  return rubyHtml(html);
 }
 /* 見出しの折り返し位置を語句の切れ目に限る（骨粗鬆／症のような途中折れを防ぐ） */
 function phraseHtml(text){
@@ -852,7 +886,7 @@ function phraseHtml(text){
     }else if(tok.length>12&&tok.charAt(0)==="（"){
       parts=tok.replace(/(・)(?=[^）])/g,"$1\u0001").split("\u0001");
     }
-    return parts.map(p=>'<span class="phrase">'+esc(p)+"</span>").join("");
+    return parts.map(p=>'<span class="phrase">'+rubyHtml(esc(p))+"</span>").join("");
   }).join("");
 }
 function enhanceTables(root){
@@ -1496,7 +1530,7 @@ function renderHome(){
     +'<h1 class="mincho">管理栄養士<br>本番模試 高難易度版</h1>'
     +'<p class="sub">第41回対応・全200問。全選択肢の解説、着眼点、最新改定と境界値の暗記カード、巻末付録まで。</p>'
     +'<div class="badges"><span>午前97問</span><span>午後103問</span><span>応用力30問</span><span>図表10点</span></div>'
-    +themeSwitchHtml()+shuffleSwitchHtml()
+    +themeSwitchHtml()+shuffleSwitchHtml()+furiganaSwitchHtml()
     +'</div></div></header><main class="wrap">';
 
   if(ex) h+='<div class="resume"><div><b>本番モードの続きがあります</b><div class="small dim">'+esc(ex.title)+'・回答済み '+Object.keys(ex.answers).length+'/'+ex.nums.length+'問</div></div>'
@@ -2083,7 +2117,7 @@ function renderStats(){
     +'<span class="dim small">'+fmtDur(s.durationSec)+'</span></div>').join("");
   h+='</div>';
   h+='<div class="sec-title"><h2>表示とデータ</h2></div><div class="card">'
-    +themeSwitchHtml()+shuffleSwitchHtml()
+    +themeSwitchHtml()+shuffleSwitchHtml()+furiganaSwitchHtml()
     +'<p class="note" style="margin-top:12px">回答・進捗・カードの期限はこの端末のブラウザに保存されます。端末やブラウザを変えると引き継がれません。</p></div>';
   h+='<div class="reset-entry-wrap"><button type="button" class="reset-entry" data-act="reset-confirm">学習データをすべて消す</button></div>';
   h+='<div style="height:30px"></div></main>';
@@ -2344,6 +2378,7 @@ document.addEventListener("click",ev=>{
   switch(act){
     case "theme": setThemeChoice(el.dataset.themeChoice); syncCurrentEntry(); break;
     case "shuffle": setShuffleOn(el.dataset.shuffle==="on"); syncCurrentEntry(); break;
+    case "furigana": setFuriganaOn(el.dataset.furigana==="on"); syncCurrentEntry(); break;
     case "tab": {
       const target=el.dataset.tab;
       if(target===view.name&&!modalState){
