@@ -637,6 +637,59 @@ function shuffleSeed(arr,seed){ const a=[...arr]; let s=seed||1;
   for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); const t=a[i];a[i]=a[j];a[j]=t; } return a; }
 function seedDay(day){ let h=2166136261; for(const ch of day) h=((h^ch.charCodeAt(0))*16777619)%2147483648; return Math.abs(h)||1; }
 
+/* ===== 選択肢シャッフル =====
+   開くたび（挑戦の開始ごと）に選択肢の並びを入れ替え、正答の位置を毎回変える。
+   並び（order）は「表示位置→元の選択肢番号(0始まり)」の配列で、挑戦ごとに保存する。
+   解説（review）は選択肢と1対1の配列なので、同じ order で並べ替えれば番号と一致する。
+   根拠・引っかけ・着眼点の本文には選択肢番号への言及がないことを全200問で確認済み
+   （数値・記号の言及のみ）。組合せ問題の選択肢は a〜d の記号そのものなので入れ替え可能。
+   数値だけの選択肢は、昇順に並べ直したうえで入れ替えない。
+   並びを崩すと「並びから外れた値」が手がかりになるためで、正答位置は値の大小で決まる。 */
+const SHUFFLE_KEY="kanri-hard-mock-shuffle-v1";
+let shuffleOn=true;
+try{ shuffleOn=localStorage.getItem(SHUFFLE_KEY)!=="off"; }catch(e){}
+function identityOrder(q){ return q.choices.map((_,i)=>i); }
+function validOrder(q,order){
+  if(Array.isArray(order)&&order.length===q.choices.length){
+    const seen=new Set(order);
+    if(seen.size===order.length&&order.every(i=>Number.isInteger(i)&&i>=0&&i<q.choices.length)) return order;
+  }
+  return identityOrder(q);
+}
+function numericChoiceValue(text){
+  const t=String(text).trim()
+    .replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/,/g,"");
+  const m=/^約?\s*(\d+(?:\.\d+)?)\s*(?:[A-Za-z%％\/²³µ・]+|kcal|kg|g|mg|cm|mm|mL|L|名|人|問|分|時間|日|歳|食|回|倍|割|点)?\s*(?:以下|以上|未満|超|以内)?$/.exec(t);
+  return m?parseFloat(m[1]):null;
+}
+function isNumericQuestion(q){ return q.choices.every(c=>numericChoiceValue(c)!==null); }
+function makeOrder(q){
+  if(isNumericQuestion(q))
+    return identityOrder(q).sort((a,b)=>numericChoiceValue(q.choices[a])-numericChoiceValue(q.choices[b]));
+  if(!shuffleOn) return identityOrder(q);
+  const a=identityOrder(q);
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function makeOrders(nums){ const o={}; for(const n of nums) o[n]=makeOrder(QMAP.get(n)); return o; }
+function orderOf(holder,num){ return holder&&holder.orders?holder.orders[num]:null; }
+function ansPosOf(q,order){ return validOrder(q,order).indexOf(q.ans-1)+1; }
+function setShuffleOn(on){
+  shuffleOn=!!on;
+  try{ localStorage.setItem(SHUFFLE_KEY,shuffleOn?"on":"off"); }catch(e){}
+  document.querySelectorAll('[data-act="shuffle"]').forEach(b=>{
+    const sel=(b.dataset.shuffle==="on")===shuffleOn;
+    b.classList.toggle("on",sel); b.setAttribute("aria-pressed",sel);
+  });
+}
+function shuffleSwitchHtml(){
+  const opts=[["on","入れる"],["off","入れない"]];
+  return '<div class="theme-switch"><span class="lbl">選択肢シャッフル</span><span class="theme-seg" role="group" aria-label="選択肢シャッフル">'
+    +opts.map(o=>'<button type="button" class="'+(((o[0]==="on")===shuffleOn)?"on":"")+'" data-act="shuffle" data-shuffle="'+o[0]+'" aria-pressed="'+((o[0]==="on")===shuffleOn)+'">'+o[1]+'</button>').join("")
+    +'</span></div>';
+}
+
 /* ===== 記録 ===== */
 function recordAnswer(num, correct, updateSrs){
   const s=ensureQ(num), today=todayJST();
@@ -702,21 +755,23 @@ function questionBody(q){
   }
   return h;
 }
-function choiceList(q, selected, revealed){
-  return '<div class="choices" role="group" aria-label="選択肢">'+q.choices.map((c,i)=>{
+function choiceList(q, selected, revealed, order){
+  const ord=validOrder(q,order), ansPos=ord.indexOf(q.ans-1)+1;
+  return '<div class="choices" role="group" aria-label="選択肢">'+ord.map((oi,i)=>{
     const n=i+1; let cls="choice";
-    if(revealed){ if(n===q.ans) cls+=" correct"; else if(n===selected) cls+=" wrong"; else cls+=" dimmed"; }
+    if(revealed){ if(n===ansPos) cls+=" correct"; else if(n===selected) cls+=" wrong"; else cls+=" dimmed"; }
     else if(n===selected) cls+=" sel";
-    const mark = revealed&&n===q.ans ? "○" : (revealed&&n===selected ? "×" : n);
-    return '<button type="button" class="'+cls+'" data-act="choice" data-n="'+n+'" '+(revealed?"disabled":"")+' aria-pressed="'+(n===selected)+'"><span class="no">'+mark+'</span><span>'+formatProse(c)+'</span></button>';
+    const mark = revealed&&n===ansPos ? "○" : (revealed&&n===selected ? "×" : n);
+    return '<button type="button" class="'+cls+'" data-act="choice" data-n="'+n+'" '+(revealed?"disabled":"")+' aria-pressed="'+(n===selected)+'"><span class="no">'+mark+'</span><span>'+formatProse(q.choices[oi])+'</span></button>';
   }).join("")+"</div>";
 }
-function explanation(q, selected){
+function explanation(q, selected, order){
   let h='<div class="exp">';
   if(q.approach) h+='<h3>着眼点</h3><p class="approach">'+formatProse(q.approach)+'</p>';
   h+='<h3>根拠</h3><p>'+formatProse(q.konkyo)+'</p>';
-  h+='<h3>選択肢の検討</h3>'+q.review.map((r,i)=>{
-    const ok=r.trim().startsWith("○");
+  const ord=validOrder(q,order);
+  h+='<h3>選択肢の検討</h3>'+ord.map((oi,i)=>{
+    const r=q.review[oi], ok=r.trim().startsWith("○");
     return '<div class="review-item"><span class="mark '+(ok?"o":"x")+'">'+(i+1)+'</span><span>'+formatProse(r)+'</span></div>';
   }).join("");
   h+='<h3>引っかけ</h3><p>'+formatProse(q.hikkake)+'</p>';
@@ -1420,7 +1475,7 @@ function renderHome(){
     +'<h1 class="mincho">管理栄養士<br>本番模試 高難易度版</h1>'
     +'<p class="sub">第41回対応・全200問。全選択肢の解説、着眼点、最新改定と境界値の暗記カード、巻末付録まで。</p>'
     +'<div class="badges"><span>午前97問</span><span>午後103問</span><span>応用力30問</span><span>図表10点</span></div>'
-    +themeSwitchHtml()
+    +themeSwitchHtml()+shuffleSwitchHtml()
     +'</div></div></header><main class="wrap">';
 
   if(ex) h+='<div class="resume"><div><b>本番モードの続きがあります</b><div class="small dim">'+esc(ex.title)+'・回答済み '+Object.keys(ex.answers).length+'/'+ex.nums.length+'問</div></div>'
@@ -1478,7 +1533,7 @@ function renderHome(){
 let practice=null;
 function startPractice(title,mode,nums){
   if(!nums.length){ showSheet("問題がありません","この条件の問題はまだありません。まず問題を解くと、間違いや苦手がここに集まります。"); return; }
-  practice={title,mode,nums,idx:0,selected:null,revealed:false,results:[],startedAt:Date.now(),
+  practice={title,mode,nums,orders:makeOrders(nums),idx:0,selected:null,revealed:false,results:[],startedAt:Date.now(),
     sessionId:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
   go({name:"practice"});
 }
@@ -1495,11 +1550,12 @@ function renderPractice(){
     +'<span class="tiny dim">'+esc(q.period)+'</span>'+flagBtn(q.num)+'</div>';
   h+=caseBox(q, p.idx===0 || QMAP.get(p.nums[p.idx-1]).caseStart!==q.caseStart);
   h+=questionBody(q);
-  h+=choiceList(q,p.selected,p.revealed);
+  const ord=orderOf(p,q.num), ansPos=ansPosOf(q,ord);
+  h+=choiceList(q,p.selected,p.revealed,ord);
   if(p.revealed){
-    const ok=p.selected===q.ans;
-    h+='<div class="verdict '+(ok?"ok":"ng")+'">'+(ok?"○ 正解":"× 不正解")+'　正答は '+q.ans+'：'+formatProse(q.choices[q.ans-1])+'</div>';
-    h+=explanation(q,p.selected);
+    const ok=p.selected===ansPos;
+    h+='<div class="verdict '+(ok?"ok":"ng")+'">'+(ok?"○ 正解":"× 不正解")+'　正答は '+ansPos+'：'+formatProse(q.choices[q.ans-1])+'</div>';
+    h+=explanation(q,p.selected,ord);
   }
   h+='<div class="p-foot"><div class="row">';
   if(!p.revealed) h+='<button type="button" class="btn btn-line" data-act="practice-skip">飛ばす</button>'
@@ -1513,7 +1569,7 @@ function practiceChoose(n){
   const p=practice; if(!p||p.revealed) return;
   const q=QMAP.get(p.nums[p.idx]);
   p.selected=n; p.revealed=true;
-  const correct=n===q.ans;
+  const correct=n===ansPosOf(q,orderOf(p,q.num));
   p.results.push({qnum:q.num,choice:n,correct});
   recordAnswer(q.num,correct,true);
   renderPractice();
@@ -1528,9 +1584,9 @@ function practiceFinish(){
   }
   p.recorded=true;
   if(p.sessionId) finishedPracticeSessions.add(p.sessionId);
-  const results=p.results, title=p.title;
+  const results=p.results, title=p.title, orders=p.orders||null;
   practice=null;
-  go({name:"result",title,results,durationSec:dur,fromPractice:true});
+  go({name:"result",title,results,orders,durationSec:dur,fromPractice:true});
 }
 
 /* ===== 本番モード ===== */
@@ -1541,13 +1597,13 @@ function startExam(kind,opts){
   else if(kind==="pm"){ title="本番・午後"; nums=QS.filter(q=>q.period==="午後").map(q=>q.num); limitMin=160; }
   else { title="本番・全200問"; nums=QS.map(q=>q.num); limitMin=305; }
   if(store.exam&&store.exam.sessionId) invalidExamSessions.add(store.exam.sessionId);
-  exam={title,nums,limitMin,answers:{},marks:{},idx:0,startedAt:Date.now(),elapsedBase:0,showGrid:false,
+  exam={title,nums,orders:makeOrders(nums),limitMin,answers:{},marks:{},idx:0,startedAt:Date.now(),elapsedBase:0,showGrid:false,
     sessionId:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
   persistExam(); go({name:"exam"},opts);
 }
 function persistExam(){
   if(!exam){ store.exam=null; }
-  else store.exam={title:exam.title,nums:exam.nums,limitMin:exam.limitMin,answers:exam.answers,
+  else store.exam={title:exam.title,nums:exam.nums,orders:exam.orders||null,limitMin:exam.limitMin,answers:exam.answers,
     marks:exam.marks,idx:exam.idx,elapsedBase:examElapsed(),sessionId:exam.sessionId||null};
   save();
 }
@@ -1555,7 +1611,7 @@ function examElapsed(){ if(!exam) return 0;
   return exam.elapsedBase + Math.floor((Date.now()-exam.startedAt)/1000); }
 function resumeExam(opts){
   const ex=store.exam; if(!ex) return;
-  exam={title:ex.title,nums:ex.nums,limitMin:ex.limitMin,answers:ex.answers||{},marks:ex.marks||{},
+  exam={title:ex.title,nums:ex.nums,orders:ex.orders||null,limitMin:ex.limitMin,answers:ex.answers||{},marks:ex.marks||{},
     idx:ex.idx||0,startedAt:Date.now(),elapsedBase:ex.elapsedBase||0,showGrid:false,
     sessionId:ex.sessionId||("e"+Date.now().toString(36)+Math.random().toString(36).slice(2,8))};
   go({name:"exam"},opts);
@@ -1587,7 +1643,7 @@ function renderExam(){
   }
   h+=caseBox(q, e.idx===0 || QMAP.get(e.nums[e.idx-1]).caseStart!==q.caseStart);
   h+=questionBody(q);
-  h+=choiceList(q, e.answers[q.num]!=null?e.answers[q.num]:null, false);
+  h+=choiceList(q, e.answers[q.num]!=null?e.answers[q.num]:null, false, orderOf(e,q.num));
   h+='<div class="p-foot"><div class="row">'
     +'<button type="button" class="btn btn-line" data-act="exam-prev" '+(e.idx===0?"disabled":"")+'>← 前へ</button>';
   if(e.idx+1<e.nums.length) h+='<button type="button" class="btn btn-navy wide" data-act="exam-next">次へ →</button>';
@@ -1624,14 +1680,14 @@ function examSubmit(opts){
   closeModal(); stopExamTimer();
   const dur=examElapsed();
   const results=e.nums.map(n=>{ const choice=e.answers[n]!=null?e.answers[n]:0;
-    return {qnum:n,choice,correct:choice===QMAP.get(n).ans}; });
+    return {qnum:n,choice,correct:choice===ansPosOf(QMAP.get(n),orderOf(e,n))}; });
   for(const r of results) recordAnswer(r.qnum,r.correct,false);
   const correct=results.filter(r=>r.correct).length;
   addSession("exam",e.title,results.length,correct,dur); addSeconds(dur);
   e.recorded=true;
   if(e.sessionId) invalidExamSessions.add(e.sessionId);
-  const title=e.title; exam=null; store.exam=null; save();
-  go({name:"result",title,results,durationSec:dur},opts);
+  const title=e.title, orders=e.orders||null; exam=null; store.exam=null; save();
+  go({name:"result",title,results,orders,durationSec:dur},opts);
 }
 
 /* ===== 結果 ===== */
@@ -1665,12 +1721,12 @@ function renderResult(){
   if(wrong.length){
     h+='<div class="sec-title"><h2>間違えた問題の解説</h2><span class="right">'+wrong.length+'問</span></div>';
     for(const r of wrong){
-      const q=QMAP.get(r.qnum), open=openWrong.has(r.qnum);
+      const q=QMAP.get(r.qnum), open=openWrong.has(r.qnum), ord=orderOf(view,r.qnum);
       h+='<div class="wrong-item"><button type="button" data-act="toggle-wrong" data-num="'+r.qnum+'" aria-expanded="'+open+'">'
         +'<b class="mincho">問'+q.num+'</b><span style="flex:1">'+formatProse(q.stem)
-        +'<br><span class="small dim">'+esc(q.subject)+'・'+esc(q.rank)+'・あなたの回答 '+(r.choice?r.choice:"未回答")+'／正答 '+q.ans+'</span></span>'
+        +'<br><span class="small dim">'+esc(q.subject)+'・'+esc(q.rank)+'・あなたの回答 '+(r.choice?r.choice:"未回答")+'／正答 '+ansPosOf(q,ord)+'</span></span>'
         +'<span style="color:var(--gold-deep);font-weight:900">'+(open?"閉じる":"解説")+'</span></button>';
-      if(open) h+='<div class="body">'+caseBox(q,false)+questionBody(q)+choiceList(q,r.choice||null,true)+explanation(q,r.choice)+flagBtn(q.num)+'</div>';
+      if(open) h+='<div class="body">'+caseBox(q,false)+questionBody(q)+choiceList(q,r.choice||null,true,ord)+explanation(q,r.choice,ord)+flagBtn(q.num)+'</div>';
       h+='</div>';
     }
   } else {
@@ -1688,7 +1744,7 @@ function buildDeck(filter){
   const fromQ=QS.filter(q=>{const s=qst(q.num); return s&&(s.flagged||s.last===false);})
     .map(q=>({id:"q-"+q.num,qnum:q.num,
       front:"問"+q.num+"（"+q.subject+"）\n"+q.stem+(q.subs?"\n"+q.subs.map((s,i)=>"abcd"[i]+". "+s).join("\n"):""),
-      back:"正答 "+q.ans+"："+q.choices[q.ans-1]+"\n\n"+q.konkyo,
+      back:"正答："+q.choices[q.ans-1]+"\n\n"+q.konkyo,
       tag:qst(q.num).flagged?"苦手フラグ":"間違えた問題"}));
   const all=filter==="book"?book:filter==="question"?fromQ:[...fromQ,...book];
   const due=all.filter(c=>{const s=store.cards[c.id]; return s&&s.due&&s.due<=today;});
@@ -1924,7 +1980,7 @@ function renderStats(){
     +'<span class="dim small">'+fmtDur(s.durationSec)+'</span></div>').join("");
   h+='</div>';
   h+='<div class="sec-title"><h2>表示とデータ</h2></div><div class="card">'
-    +themeSwitchHtml()
+    +themeSwitchHtml()+shuffleSwitchHtml()
     +'<p class="note" style="margin-top:12px">回答・進捗・カードの期限はこの端末のブラウザに保存されます。端末やブラウザを変えると引き継がれません。</p></div>';
   h+='<div class="reset-entry-wrap"><button type="button" class="reset-entry" data-act="reset-confirm">学習データをすべて消す</button></div>';
   h+='<div style="height:30px"></div></main>';
@@ -2015,7 +2071,7 @@ function renderModal(){
     $modal.innerHTML='<div class="overlay" data-act="close-bg"><div class="sheet" style="max-width:720px" role="dialog" aria-modal="true" aria-label="問'+q.num+'の解説">'
       +'<div class="q-meta"><span class="q-num mincho">問'+q.num+'</span>'+subjChip(q)+rankBadge(q)+flagBtn(q.num)+'</div>'
       +caseBox(q,false)+questionBody(q)+choiceList(q,null,true)
-      +'<div class="verdict ok">正答は '+q.ans+'：'+formatProse(q.choices[q.ans-1])+'</div>'
+      +'<div class="verdict ok">正答は '+q.ans+'：'+formatProse(q.choices[q.ans-1])+'<span class="small dim">（本の並び）</span></div>'
       +explanation(q,null)
       +'<div class="row"><button type="button" class="btn btn-line" data-act="close">閉じる</button>'
       +'<button type="button" class="btn btn-navy" data-act="practice-one" data-num="'+q.num+'">この問題を解く</button></div>'
@@ -2184,6 +2240,7 @@ document.addEventListener("click",ev=>{
   const sheetOpts=sheetOpen?{replace:true}:undefined;
   switch(act){
     case "theme": setThemeChoice(el.dataset.themeChoice); syncCurrentEntry(); break;
+    case "shuffle": setShuffleOn(el.dataset.shuffle==="on"); syncCurrentEntry(); break;
     case "tab": {
       const target=el.dataset.tab;
       if(target===view.name&&!modalState){
