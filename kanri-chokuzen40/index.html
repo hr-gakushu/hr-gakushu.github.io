@@ -410,8 +410,8 @@ nav.bottom button{min-height:58px;display:flex;flex-direction:column;align-items
 nav.bottom button .ic{font-size:19px;line-height:1.15}
 nav.bottom button.active{color:var(--gold-bright)}
 /* zoom modal */
-.zoom{position:fixed;inset:0;z-index:60;background:rgba(5,18,24,.92);display:flex;flex-direction:column}
-.zoom-head{display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff}
+.zoom{position:fixed;inset:0;z-index:80;background:#051218;display:flex;flex-direction:column}
+.zoom-head{display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff;background:#051218}
 .zoom-head .t{flex:1;min-width:0}
 .zoom-head .t b{display:block;line-height:1.45;text-wrap:balance}
 .zoom-head .t span{font-size:12px;opacity:.8}
@@ -419,7 +419,7 @@ nav.bottom button.active{color:var(--gold-bright)}
 .zoom-body{flex:1;overflow:auto;padding:0 12px 18px;-webkit-overflow-scrolling:touch}
 .zoom-sheet{background:var(--plate);border-radius:14px;padding:16px;color:var(--ink);width:620px;max-width:none}
 .zoom-sheet img{width:100%;display:block}
-.zoom-hint{text-align:center;color:#b9c6d6;font-size:12px;padding:0 12px 10px;margin:0}
+.zoom-hint{text-align:center;color:#b9c6d6;font-size:12px;padding:0 12px 10px;margin:0;background:#051218}
 [hidden]{display:none!important}
 </style>
 <style id="install-style">
@@ -966,7 +966,7 @@ function homeHTML(){
     var traps=ALL_TRAPS.filter(function(t){return t.subject===s;});
     var ts=trapStats(traps),c=subjColor(s);
     return '<button type="button" class="subj-card" data-subject="'+esc(s)+'">'
-      +'<span class="card-top"><span class="subj-badge" style="background:'+c+'">P'+pages[0].pno+"–"+pages[pages.length-1].pno+"</span>"
+      +'<span class="card-top"><span class="subj-badge" style="background:'+c+'">P'+pages[0].pno+(pages.length>1?"–"+pages[pages.length-1].pno:"")+"</span>"
       +"<b>"+esc(s)+'</b><span class="chev">›</span></span>'
       +'<span class="card-titles">'+pages.map(function(p){return esc(p.title);}).join("／<wbr>")+"</span>"
       +(traps.length?'<span class="card-foot"><span class="subj-progress">'+barHTML(ts.sum,traps.length*3,c,true)
@@ -1015,7 +1015,7 @@ function homeHTML(){
 function subjectHTML(subject){
   var pages=PAGES.filter(function(p){return p.subject===subject;});
   var c=subjColor(subject);
-  return backBarHTML(subject,"P"+pages[0].pno+"–P"+pages[pages.length-1].pno+"・比較表と鉄板ひっかけ")
+  return backBarHTML(subject,"P"+pages[0].pno+(pages.length>1?"–P"+pages[pages.length-1].pno:"")+"・比較表と鉄板ひっかけ")
     +'<div class="wrap" style="padding-top:6px">'+pages.map(function(p){
       var traps=ALL_TRAPS.filter(function(t){return t.pno===p.pno;});
       var ts=trapStats(traps);
