@@ -248,7 +248,7 @@ html[data-theme="dark"] .theme-row button.on{background:var(--gold);color:#15233
     hit(APP+"-open-total");
   }
   function passed(){
-    try{ if(localStorage.getItem("boki3-gate")==="ok") return true; }catch(e){}
+    try{ if(localStorage.getItem("hr-gakushu-pass-v1")==="ok") return true; }catch(e){}
     return !document.getElementById("hr-pass-gate");
   }
   if(passed()){ count(); return; }
@@ -347,7 +347,8 @@ ${DATA.chapters.map(ch=>{const p=chapterProgress(ch);return `
 <span class="bar"><i style="width:${Math.round(p.done/p.total*100)}%"></i></span></span>
 <span aria-hidden="true">›</span></button>`;}).join("")}
 </div>
-<p class="muted">大問特訓と模擬試験は本書で解いてください。アプリは仕訳90題の反復と、採点後の型の確認用です。進捗はこの端末に保存されます。</p>`;
+<p class="muted">大問特訓と模擬試験は本書で解いてください。アプリは仕訳90題の反復と、採点後の型の確認用です。進捗はこの端末に保存されます。</p>
+<p class="muted">お問い合わせ：<a href="mailto:hr-gakushu@outlook.jp">hr-gakushu@outlook.jp</a><br>※合言葉を変更する場合は、この画面でご案内します。アプリが開けない場合は、お問い合わせ先までご連絡ください。</p>`;
 }
 function renderDrill(){
 app.innerHTML=`<div class="card"><h2>章別ドリル</h2>
