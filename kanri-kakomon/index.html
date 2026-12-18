@@ -892,7 +892,7 @@ function renderHome(){
   const dailyDone=store.sessions.find(s=>s.mode==="daily"&&s.day===today);
   const ex=store.exam;
   let h='<header class="hero"><div class="wrap hero-in">'
-    +'<img class="cover" src="icons/icon-512.png" alt="">'
+    +'<img class="cover" src="cover.jpg" alt="">'
     +'<div><p class="brand">管理栄養士国家試験</p><h1>過去問<br>ランダム模試</h1>'
     +'<p class="desc">第35回〜第40回の過去問'+QS.length+'問から、開くたびに科目配分どおりの200問を組みます。改訂された基準は今の基準に直して収録しています。</p>'
     +themeSwitchHtml()+'</div></div></header><main class="wrap">';
