@@ -903,8 +903,9 @@ function renderHome(){
   h+=rangeSwitchHtml();
   h+='<div class="sec-title"><h2>本番モード</h2><span class="right">午前97問・午後103問</span></div>';
   if(ex){
-    h+='<div class="card"><p class="note" style="margin-top:0">途中の模試があります（'+esc(ex.label)+'・回答済み '+Object.keys(ex.answers).length+'/'+ex.ids.length+'問）。</p>'
-      +'<button type="button" class="btn btn-navy btn-block" data-act="exam-resume">続きから解く</button>'
+    h+='<div class="card"><p class="note" style="margin-top:0">途中の模試があります（'+esc(ex.label)+'・回答済み '+Object.keys(ex.answers).length+'/'+ex.ids.length+'問・現在 第'+(ex.idx+1)+'問）。</p>'
+      +'<button type="button" class="btn btn-navy btn-block" data-act="exam-resume">続きから解く（第'+(ex.idx+1)+'問から）</button>'
+      +'<button type="button" class="btn btn-line btn-block" data-act="exam-restart" style="margin-top:8px">最初から解き直す（同じ問題・回答を消す）</button>'
       +'<button type="button" class="btn btn-line btn-block" data-act="exam-discard" style="margin-top:8px">途中の模試を破棄する</button></div>';
   }else{
     h+='<button type="button" class="btn btn-navy btn-block" data-act="exam-start" style="min-height:60px;font-size:17px">ランダム模試を始める（'+rangeLabel()+'）</button>'
@@ -1052,7 +1053,8 @@ function renderExam(){
   if(ex.idx<ex.ids.length-1)h+='<button type="button" class="btn btn-navy" data-act="exam-next">次の問題</button>';
   h+='</div>';
   h+='<button type="button" class="btn btn-line btn-block" data-act="exam-list" style="margin-top:10px">問題一覧（回答状況）</button>';
-  h+='<button type="button" class="btn btn-gold btn-block" data-act="exam-submit" style="margin-top:8px;min-height:56px">採点する（回答済み '+answered+'/'+ex.ids.length+'問）</button>';
+  h+='<button type="button" class="btn btn-gold btn-block" data-act="exam-midcheck" style="margin-top:8px;min-height:56px"'+(answered?"":" disabled")+'>途中採点を見る（回答済み '+answered+'/'+ex.ids.length+'問）</button>';
+  h+='<button type="button" class="btn btn-line btn-block" data-act="exam-submit" style="margin-top:8px">ここで終了して採点する</button>';
   h+='</main>';
   $app.innerHTML=h;
   stopExamTimer();
@@ -1083,27 +1085,60 @@ function examListHtml(){
     +'<div class="palette"><div class="cells">'+cells+'</div></div>'
     +'<button type="button" class="btn btn-line btn-block" data-act="modal-close" style="margin-top:14px">閉じる</button></div>';
 }
+function examRestart(){
+  const ex=store.exam;if(!ex)return;
+  if(!confirm("同じ問題セットのまま、回答と経過時間を消して、第1問から解き直しますか？"))return;
+  ex.answers={};ex.idx=0;ex.elapsedSec=0;ex.startedAt=Date.now();
+  save();go("exam");
+}
+function examMidcheck(){
+  const ex=store.exam;if(!ex)return;
+  const answeredIds=ex.ids.filter(id=>ex.answers[id]!=null);
+  if(!answeredIds.length)return;
+  let correct=0;const bySubject={};
+  for(const id of answeredIds){
+    const q=QMAP.get(id);
+    const ord=validOrder(q,ex.orders[id]);
+    const ok=ord[ex.answers[id]-1]===q.ans-1;
+    if(ok)correct++;
+    if(!bySubject[q.subject])bySubject[q.subject]={c:0,t:0};
+    bySubject[q.subject].t++;if(ok)bySubject[q.subject].c++;
+  }
+  const pct=Math.round(correct/answeredIds.length*100);
+  let h='<div class="overlay"><div class="sheet"><div class="sec-title" style="margin-top:0"><h2>途中採点</h2><span class="right">'+esc(ex.label)+'</span></div>'
+    +'<div class="score-hero"><p class="big">'+correct+'<span class="small dim">/'+answeredIds.length+'問</span></p>'
+    +'<p>'+pct+'%　経過 '+fmtDur(examElapsed())+'</p></div>'
+    +'<p class="note">いま回答済みの問題だけで採点しています。未回答 '+(ex.ids.length-answeredIds.length)+'問は採点に入っていません。この途中採点は成績に記録されません。閉じれば、このまま続きを解けます。</p>'
+    +'<div class="sec-title"><h2>科目別（回答済みのみ）</h2></div><div class="card">';
+  for(const s of SUBJECTS){const b=bySubject[s.name];if(!b)continue;h+=barRow(s.name,b.c,b.t,SUBJ_COLORS[s.name]);}
+  h+='</div>'
+    +'<button type="button" class="btn btn-navy btn-block" data-act="modal-close" style="margin-top:14px">閉じて続きを解く</button></div></div>';
+  $modal.innerHTML=h;
+}
 function examSubmit(){
   const ex=store.exam;if(!ex)return;
-  const unanswered=ex.ids.length-Object.keys(ex.answers).length;
-  if(unanswered>0&&!confirm("未回答が"+unanswered+"問あります。採点しますか？"))return;
+  const answeredIds=ex.ids.filter(id=>ex.answers[id]!=null);
+  if(!answeredIds.length){alert("まだ回答がありません。");return;}
+  const unanswered=ex.ids.length-answeredIds.length;
+  if(unanswered>0&&!confirm("未回答が"+unanswered+"問あります。未回答は採点に入れず、回答済み"+answeredIds.length+"問だけで採点して終了しますか？"))return;
   persistExamClock();stopExamTimer();
-  let correct=0;const bySubject={};const results={};
-  for(const id of ex.ids){
+  let correct=0;const bySubject={};const results={};const reviewIdx=[];
+  for(const id of answeredIds){
     const q=QMAP.get(id);
     const ord=validOrder(q,ex.orders[id]);
     const sel=ex.answers[id];
-    const ok=sel!=null&&ord[sel-1]===q.ans-1;
+    const ok=ord[sel-1]===q.ans-1;
     results[id]=ok;if(ok)correct++;
     if(!bySubject[q.subject])bySubject[q.subject]={c:0,t:0};
     bySubject[q.subject].t++;if(ok)bySubject[q.subject].c++;
     recordAnswer(q,ok);
+    reviewIdx.push(ex.ids.indexOf(id));
   }
   const sec=ex.elapsedSec||0;
-  addSession(ex.label,correct,ex.ids.length,sec);addSeconds(sec);
-  const label=ex.label,ids=[...ex.ids],orders=ex.orders,answers=ex.answers;
+  addSession(ex.label,correct,answeredIds.length,sec);addSeconds(sec);
+  const label=ex.label,ids=answeredIds,orders=ex.orders,answers=ex.answers,grandTotal=ex.ids.length;
   store.exam=null;save();
-  view={name:"result",kind:"exam",label,correct,total:ids.length,durationSec:sec,ids,orders,answers,results,bySubject};
+  view={name:"result",kind:"exam",label,correct,total:answeredIds.length,grandTotal,unanswered,durationSec:sec,ids,orders,answers,results,bySubject,reviewIdx};
   render();scrollTop();
 }
 function renderResult(){
@@ -1111,7 +1146,7 @@ function renderResult(){
   const pct=v.total?Math.round(v.correct/v.total*100):0;
   let h='<main class="wrap"><div class="score-hero"><p class="dim small">'+esc(v.label)+'</p>'
     +'<p class="big">'+v.correct+'<span class="small dim">/'+v.total+'問</span></p>'
-    +'<p>'+pct+'%　'+fmtDur(v.durationSec||0)+(v.kind==="exam"?"　合格目安は120問（60%）です":"")+'</p></div>';
+    +'<p>'+pct+'%　'+fmtDur(v.durationSec||0)+(v.kind==="exam"?(v.grandTotal&&v.total<v.grandTotal?"　全"+v.grandTotal+"問中、回答済み"+v.total+"問で採点しました（未回答"+v.unanswered+"問は対象外）":"　合格目安は120問（60%）です"):"")+'</p></div>';
   if(v.bySubject){
     h+='<div class="sec-title"><h2>科目別</h2></div><div class="card">';
     for(const s of SUBJECTS){
@@ -1122,7 +1157,7 @@ function renderResult(){
     h+='<div class="sec-title"><h2>見直し</h2><span class="right">タップで解説</span></div><div class="card">';
     h+=v.ids.map((id,i)=>{
       const q=QMAP.get(id);const ok=v.results[id];
-      return '<button type="button" class="q-row" data-act="review-q" data-id="'+id+'"><span class="mark '+(ok?"o":"x")+'">'+(ok?"○":"×")+'</span><span style="flex:1;text-align:left">第'+(i+1)+'問　'+esc(q.subject)+'　<span class="dim small">'+srcLabel(q)+'</span></span><span class="go">→</span></button>';
+      return '<button type="button" class="q-row" data-act="review-q" data-id="'+id+'"><span class="mark '+(ok?"o":"x")+'">'+(ok?"○":"×")+'</span><span style="flex:1;text-align:left">第'+((v.reviewIdx?v.reviewIdx[i]:i)+1)+'問　'+esc(q.subject)+'　<span class="dim small">'+srcLabel(q)+'</span></span><span class="go">→</span></button>';
     }).join("");
     h+='</div>';
   }
@@ -1268,6 +1303,8 @@ document.addEventListener("click",e=>{
   else if(act==="exam-list"){$modal.innerHTML='<div class="overlay">'+examListHtml()+'</div>';}
   else if(act==="exam-goto"){$modal.innerHTML="";store.exam.idx=parseInt(btn.dataset.i,10);save();renderExam();scrollTop();}
   else if(act==="exam-submit")examSubmit();
+  else if(act==="exam-midcheck")examMidcheck();
+  else if(act==="exam-restart")examRestart();
   else if(act==="daily")startPractice(dailyIds(),"今日の10問","daily");
   else if(act==="due")startPractice(shuffleArr(dueIds()).slice(0,30),"間隔復習");
   else if(act==="flagged")startPractice(flaggedIds(),"苦手フラグ");
