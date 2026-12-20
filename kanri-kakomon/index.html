@@ -30,52 +30,89 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
+  /* primitive（生値：このアプリ固有色だけ。部品は直接参照しない） */
+  --p-navy-950:#0D213F; --p-navy-800:#1D4E79; --p-navy-700:#2A6DA8; --p-navy-600:#274B73;
+  --p-cyan-500:#29ABE2;
+  --p-gold-600:#7d7148; --p-gold-500:#a89c73; --p-gold-400:#c9a75a; --p-gold-300:#e6cf96;
+  --p-gold-100:#f3e5c3; --p-gold-50:#fbf7ee; --p-gold-150:#f1e8d5; --p-gold-25:#fffaf0;
+  --p-ink:#1b2329; --p-dim:#5f6b72;
+  --p-paper:#ffffff; --p-mist-50:#F2F7FB; --p-mist-100:#EDF3F8; --p-mist-200:#D9E6F0;
+  --p-mist-300:#C9D6E2; --p-mist-line:#D8E0E8; --p-mist-soft:#E1EAF1;
+  --p-good:#1e7a4c; --p-good-bg:#e2f0e6; --p-bad:#b3402e; --p-bad-bg:#f8e7e1;
+  --p-night-950:#060D18; --p-night-900:#0C2342; --p-night-800:#123058; --p-night-850:#0a2a3a;
+  --p-night-750:#14384a; --p-night-740:#173f52; --p-night-760:#12394c;
+  --p-night-text:#f4f8fa; --p-night-dim:#b9cad2; --p-good-dark:#6fdba2; --p-bad-dark:#ffa08c;
+  /* spacing（4/8スケールのみ） */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-6:24px; --sp-8:32px; --sp-12:48px;
+  /* radius（入れ子: 外16 → 内12/8） */
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:28px; --r-full:999px;
+  /* motion */
+  --dur-fast:150ms; --dur-mid:250ms; --dur-slow:350ms;
+  --ease-std:cubic-bezier(.2,0,0,1); --ease-out:cubic-bezier(0,0,0,1); --ease-in:cubic-bezier(.3,0,1,1);
+}
+:root{
+  /* semantic（用途名：部品はここだけを見る。既存の変数名・意味は不変） */
   color-scheme:light;
-  --bg:#ffffff; --surface:#ffffff; --surface2:#F2F7FB; --text:#1b2329; --dim:#5f6b72;
-  --border:#D8E0E8; --navy:#0D213F; --navy2:#1D4E79; --on-navy:#F2F7FB;
-  --gold:#a89c73; --gold-deep:#7d7148; --cyan:#29ABE2; --good:#1e7a4c; --good-bg:#e2f0e6;
-  --bad:#b3402e; --bad-bg:#f8e7e1; --radius:14px;
-  --paper:#FFFFFF; --cream:#EDF3F8; --cream-deep:#D9E6F0; --rule:#C9D6E2; --rule-soft:#E1EAF1;
-  --shadow:0 2px 10px rgba(13,33,63,.08);
+  --bg:var(--p-paper); --surface:var(--p-paper); --surface2:var(--p-mist-50);
+  --text:var(--p-ink); --dim:var(--p-dim);
+  --border:var(--p-mist-line); --navy:var(--p-navy-950); --navy2:var(--p-navy-800); --on-navy:var(--p-mist-50);
+  --gold:var(--p-gold-500); --gold-deep:var(--p-gold-600); --cyan:var(--p-cyan-500);
+  --good:var(--p-good); --good-bg:var(--p-good-bg);
+  --bad:var(--p-bad); --bad-bg:var(--p-bad-bg); --radius:var(--r-lg);
+  --paper:var(--p-paper); --cream:var(--p-mist-100); --cream-deep:var(--p-mist-200);
+  --rule:var(--p-mist-300); --rule-soft:var(--p-mist-soft);
+  --shadow:0 1px 2px rgba(13,33,63,.06),0 4px 16px rgba(13,33,63,.08);
 }
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.75;letter-spacing:.04em;
   font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;
   padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 body.playing{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-button{font:inherit;cursor:pointer;min-height:36px;color:inherit;background:none;border:none;padding:0}
+button{font:inherit;cursor:pointer;min-height:40px;color:inherit;background:none;border:none;padding:0}
 button:disabled{opacity:.4;cursor:default}
-input,select{font:inherit;min-height:40px}
+input,select{font:inherit;font-size:16px;min-height:48px}
 .mincho{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+/* typography foundation（日本語の改行・フォーカス・ホバー） */
+.stem,.exp p,.case-box p,.sheet p,.book-html,.note{line-break:strict}
+@supports (word-break:auto-phrase){
+  h1,h2,h3,.hero h1,.sec-title h2,.book-html .app-h2,.book-html h4.app-h3,.book-html h5.app-h3{word-break:auto-phrase;text-wrap:balance}
+}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+@media(hover:hover){
+  .menu-btn:hover,.subj:hover,.toc-btn:hover,.q-row:hover{border-color:var(--gold)}
+  .choice:hover{border-color:var(--navy2)}
+}
 .wrap{max-width:880px;margin:0 auto;padding:0 16px}
 @media(min-width:900px){.wrap{padding:0 24px}}
 
 /* hero */
-.hero{background:#ffffff;color:var(--navy);
-  border-bottom:3px solid var(--gold);padding:26px 0 22px}
-.hero-in{display:flex;gap:20px;align-items:center}
-.hero img.cover{width:118px;aspect-ratio:148/210;object-fit:cover;border-radius:6px;
+.hero{background:var(--surface);color:var(--navy);
+  border-bottom:3px solid var(--gold);padding:var(--sp-6) 0}
+.hero-in{display:flex;gap:var(--sp-4);align-items:center}
+.hero img.cover{width:118px;aspect-ratio:148/210;object-fit:cover;border-radius:var(--r-sm);
   box-shadow:0 10px 28px rgba(0,0,0,.45);border:1px solid rgba(201,167,91,.6);flex:none}
-.hero .brand{font-size:11px;letter-spacing:.28em;color:var(--gold-deep);font-weight:700}
-.hero h1{font-size:clamp(22px,5.4vw,34px);line-height:1.35;margin:8px 0 6px;font-weight:900}
-.hero .sub{font-size:13.5px;line-height:1.8;color:var(--dim);margin:0}
-.hero .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.hero .badges span{font-size:11.5px;font-weight:700;border:1px solid var(--gold);
-  color:var(--gold-deep);background:var(--surface2);border-radius:999px;padding:3px 10px}
-@media(max-width:520px){.hero img.cover{width:92px}.hero-in{gap:14px}}
+.hero .brand{font-size:12px;letter-spacing:.28em;color:var(--gold-deep);font-weight:700}
+.hero h1{font-size:clamp(24px,5.4vw,32px);line-height:1.35;margin:var(--sp-2) 0;font-weight:900}
+.hero .sub{font-size:14px;line-height:1.8;color:var(--dim);margin:0}
+.hero .badges{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-3)}
+.hero .badges span{font-size:12px;font-weight:700;border:1px solid var(--gold);
+  color:var(--gold-deep);background:var(--surface2);border-radius:var(--r-full);padding:var(--sp-1) var(--sp-3)}
+@media(max-width:520px){.hero img.cover{width:92px}.hero-in{gap:var(--sp-3)}}
 
 /* generic */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-  box-shadow:var(--shadow);padding:16px}
-.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 0 12px}
-.sec-title h2{font-size:19px;margin:0;font-weight:900}
+  box-shadow:var(--shadow);padding:var(--sp-4)}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);margin:var(--sp-6) 0 var(--sp-3)}
+.sec-title h2{font-size:20px;margin:0;font-weight:900}
 .sec-title h2::before{content:"";display:inline-block;width:4px;height:17px;background:var(--gold);
   border-radius:2px;margin-right:9px;vertical-align:-2px}
 .sec-title .right{font-size:13px;color:var(--dim)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;
-  padding:12px 18px;font-weight:700;font-size:15px;border:1px solid transparent;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);border-radius:var(--r-md);
+  padding:var(--sp-3) var(--sp-4);font-weight:700;font-size:15px;border:1px solid transparent;text-align:center;min-height:48px;
+  transition:transform var(--dur-fast) var(--ease-std),background var(--dur-fast) var(--ease-std)}
+.btn:active{transform:scale(.98)}
 .btn-navy{background:var(--navy);color:var(--on-navy)}
 
 .btn-gold{background:var(--gold);color:var(--navy)}
@@ -83,77 +120,83 @@ input,select{font:inherit;min-height:40px}
 .btn-good{background:var(--good);color:#fff}
 .btn-bad-line{background:var(--surface);border-color:var(--bad);color:var(--bad)}
 .btn-block{width:100%}
-.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;
-  border-radius:999px;padding:3px 10px;color:#fff;white-space:nowrap}
-.rank{font-size:11.5px;font-weight:900;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:var(--sp-1);font-size:12px;font-weight:700;
+  border-radius:var(--r-full);padding:var(--sp-1) var(--sp-3);color:#fff;white-space:nowrap}
+.rank{font-size:12px;font-weight:900;border-radius:var(--r-sm);padding:var(--sp-1) var(--sp-2);white-space:nowrap}
 .rank-必答{background:var(--good-bg);color:var(--good)}
-.rank-合否分岐{background:#f3e5c3;color:#7a5c14}
+.rank-合否分岐{background:var(--p-gold-100);color:#7a5c14}
 
 .rank-難問{background:var(--bad-bg);color:var(--bad)}
 .bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;flex:1}
-.bar>i{display:block;height:100%;border-radius:99px;background:var(--cyan);transition:width .4s}
-.dim{color:var(--dim)} .small{font-size:13px} .tiny{font-size:11.5px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--cyan);transition:width var(--dur-slow) var(--ease-std)}
+.dim{color:var(--dim)} .small{font-size:13px} .tiny{font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
 @media(max-width:560px){.grid2{grid-template-columns:1fr}}
-.menu-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);
-  border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;box-shadow:var(--shadow)}
-.menu-btn .ic{width:42px;height:42px;flex:none;border-radius:11px;display:flex;align-items:center;
+.menu-btn{display:flex;align-items:center;gap:var(--sp-3);width:100%;text-align:left;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);padding:var(--sp-4);box-shadow:var(--shadow);
+  transition:border-color var(--dur-fast) var(--ease-std)}
+.menu-btn .ic{width:48px;height:48px;flex:none;border-radius:var(--r-md);display:flex;align-items:center;
   justify-content:center;font-size:19px;font-weight:900;color:#fff}
 .menu-btn b{font-size:16px;display:block}
-.menu-btn .desc{font-size:12.5px;color:var(--dim);line-height:1.6;display:block;margin-top:2px}
+.menu-btn .desc{font-size:12px;color:var(--dim);line-height:1.75;display:block;margin-top:var(--sp-1)}
 .menu-btn .cnt{margin-left:auto;font-weight:900;color:var(--gold-deep);white-space:nowrap;font-size:15px}
-.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+/* 科目別リスト：長い科目名チップは折り返し、問数表示は潰さない */
+.menu-btn .chip{flex:1 1 auto;min-width:0;white-space:normal;line-break:strict;align-self:center}
+.menu-btn .th-main{flex:none}
+.menu-btn .th-unit{white-space:nowrap}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-3);margin-top:var(--sp-4)}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-  padding:12px 6px;text-align:center;box-shadow:var(--shadow)}
+  padding:var(--sp-3) var(--sp-2);text-align:center;box-shadow:var(--shadow)}
 .stat b{font-size:21px;display:block;font-variant-numeric:tabular-nums}
-.stat span{font-size:11px;color:var(--dim);font-weight:700}
+.stat span{font-size:12px;color:var(--dim);font-weight:700}
 @media(max-width:560px){.stat b{font-size:17px}}
 
 /* subject list */
-.subj{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);
-  border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;margin-bottom:9px;box-shadow:var(--shadow)}
+.subj{display:flex;align-items:center;gap:var(--sp-3);width:100%;text-align:left;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-2);box-shadow:var(--shadow);
+  transition:border-color var(--dur-fast) var(--ease-std)}
 .subj .dot{width:12px;height:12px;border-radius:4px;flex:none}
 .subj .nm{font-weight:700;font-size:15px;line-height:1.45}
-.subj .meta{font-size:12px;color:var(--dim)}
+.subj .meta{font-size:12px;color:var(--dim);line-height:1.75}
 .subj .prog{flex:1;min-width:56px}
 .subj .pct{font-weight:900;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
 
 /* bottom nav */
-nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#ffffff;box-shadow:0 -2px 12px rgba(13,33,63,.08);
+nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);box-shadow:0 -2px 12px rgba(13,33,63,.08);
   border-top:2px solid var(--gold);display:flex;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-nav.tabbar button{flex:1;color:var(--dim);font-size:11px;font-weight:700;padding:9px 0 8px;
-  display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+nav.tabbar button{flex:1;color:var(--dim);font-size:12px;font-weight:700;padding:var(--sp-2) 0;
+  display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);min-height:56px}
 nav.tabbar button .ti{font-size:19px;line-height:1}
 nav.tabbar button.on{color:var(--navy);box-shadow:inset 0 3px 0 var(--gold)}
 body.playing nav.tabbar{display:none}
 
 /* player */
-.p-head{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 8px;
-  border-bottom:1px solid var(--border);margin-bottom:14px}
+.p-head{position:sticky;top:0;z-index:20;background:var(--bg);padding:var(--sp-3) 0 var(--sp-2);
+  border-bottom:1px solid var(--border);margin-bottom:var(--sp-4)}
 .p-head .row{display:flex;align-items:center;gap:10px}
 .p-head .ttl{font-weight:900;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.p-head .pos{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;font-weight:700}
-.exit-btn{border:1px solid var(--border);background:var(--surface);border-radius:999px;
-  padding:6px 14px;font-size:13px;font-weight:700;min-height:36px}
-.timer{font-weight:900;font-variant-numeric:tabular-nums;font-size:17px;text-align:right}
+.p-head .pos{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;font-weight:700;white-space:nowrap}
+.exit-btn{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-full);
+  padding:var(--sp-2) var(--sp-4);font-size:13px;font-weight:700;min-height:48px}
+.timer{font-weight:900;font-variant-numeric:tabular-nums;font-size:17px;text-align:right;white-space:nowrap}
 .timer.warn{color:var(--bad)}
-.pace{font-size:11px;color:var(--dim);text-align:right}
-.q-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.pace{font-size:12px;color:var(--dim);text-align:right}
+.q-meta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}
 .q-num{font-size:20px;font-weight:900}
 .flag-btn{margin-left:auto;border:1px solid var(--border);background:var(--surface);
-  border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--dim)}
+  border-radius:var(--r-full);padding:var(--sp-2) var(--sp-3);font-size:12px;font-weight:700;color:var(--dim);min-height:48px}
 .flag-btn.on{border-color:var(--gold);color:var(--gold-deep);background:var(--surface2)}
 .case-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);
-  padding:14px 16px;margin-bottom:14px}
+  padding:var(--sp-4);margin-bottom:var(--sp-4)}
 .case-box summary{font-weight:900;cursor:pointer;min-height:32px;display:flex;align-items:center}
-.case-box p{line-height:1.95;font-size:15px;margin:8px 0 2px;white-space:pre-wrap}
-.stem{font-size:17px;line-height:1.9;font-weight:500;margin:4px 0 14px;white-space:pre-wrap}
+.case-box p{line-height:1.95;font-size:16px;margin:var(--sp-2) 0 var(--sp-1);white-space:pre-wrap}
+.stem{font-size:18px;line-height:1.9;font-weight:500;margin:var(--sp-1) 0 var(--sp-4);white-space:pre-wrap}
 .subs{margin:0 0 16px;padding:0;list-style:none}
-.subs li{display:flex;gap:10px;background:var(--surface);border:1px solid var(--border);
-  border-radius:11px;padding:11px 14px;margin-bottom:8px;line-height:1.85;font-size:15px}
+.subs li{display:flex;gap:var(--sp-3);background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-2);line-height:1.85;font-size:16px}
 .subs .lab{font-weight:900;color:var(--gold-deep);flex:none}
-.qfig{background:var(--paper);border:1.5px solid var(--navy);border-radius:10px;
+.qfig{background:var(--paper);border:1.5px solid var(--navy);border-radius:var(--r-md);
   padding:8px 8px 0;margin:0 0 16px;position:relative;box-shadow:0 1px 0 var(--cream-deep)}
 .qfig svg{width:100%;height:auto;display:block}
 .fig-cap{display:flex;align-items:flex-start;gap:12px;border-top:1px solid var(--rule-soft);
@@ -163,12 +206,14 @@ body.playing nav.tabbar{display:none}
 .fig-cap .legend{display:block;margin-top:2px}
 .fig-cap .legend .hi,.fig-cap .legend .lo{color:var(--bad);font-weight:900}
 .zoom-hint{flex:none;background:var(--navy);color:var(--on-navy);
-  font-size:12.5px;font-weight:900;border-radius:999px;padding:7px 14px;min-height:38px}
+  font-size:12px;font-weight:900;border-radius:var(--r-full);padding:var(--sp-2) var(--sp-4);min-height:48px}
 .zoom-hint:active{background:var(--navy2)}
-.choices{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
-.choice{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+.choices{display:flex;flex-direction:column;gap:var(--sp-2);margin-bottom:var(--sp-4)}
+.choice{display:flex;gap:var(--sp-3);align-items:flex-start;text-align:left;width:100%;
   background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);
-  padding:14px 15px;font-size:15.5px;line-height:1.8;min-height:54px}
+  padding:var(--sp-4);font-size:16px;line-height:1.8;min-height:56px;
+  transition:border-color var(--dur-fast) var(--ease-std),background var(--dur-fast) var(--ease-std),transform var(--dur-fast) var(--ease-std)}
+.choice:active{transform:scale(.98)}
 .choice .no{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--dim);
   display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;margin-top:1px}
 .choice.sel{border-color:var(--navy);background:var(--surface2)}
@@ -179,53 +224,54 @@ body.playing nav.tabbar{display:none}
 .choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
 .choice.wrong .no{background:var(--bad);color:#fff;border-color:var(--bad)}
 .choice.dimmed{opacity:.55}
-.verdict{border-radius:var(--radius);padding:15px 17px;font-weight:900;font-size:17px;margin-bottom:14px}
+.verdict{border-radius:var(--radius);padding:var(--sp-4);font-weight:900;font-size:18px;margin-bottom:var(--sp-4)}
 .verdict.ok{background:var(--good-bg);color:var(--good)}
 .verdict.ng{background:var(--bad-bg);color:var(--bad)}
 .exp{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-  padding:6px 17px 14px;margin-bottom:14px;box-shadow:var(--shadow)}
+  padding:var(--sp-2) var(--sp-4) var(--sp-4);margin-bottom:var(--sp-4);box-shadow:var(--shadow)}
 .exp h3{font-size:14px;margin:16px 0 6px;color:var(--gold-deep);letter-spacing:.06em}
 .exp h3:first-child{margin-top:12px}
-.exp p{line-height:1.95;font-size:15px;margin:0;white-space:pre-wrap}
-.exp .approach{background:var(--surface2);border-radius:10px;padding:11px 14px}
-.review-item{display:flex;gap:9px;padding:9px 0;border-bottom:1px dashed var(--border);
-  font-size:14.5px;line-height:1.85}
+.exp p{line-height:1.95;font-size:16px;margin:0;white-space:pre-wrap}
+.exp .approach{background:var(--surface2);border-radius:var(--r-sm);padding:var(--sp-3) var(--sp-4)}
+.review-item{display:flex;gap:var(--sp-2);padding:var(--sp-2) 0;border-bottom:1px dashed var(--border);
+  font-size:14px;line-height:1.85}
 .review-item:last-child{border-bottom:none}
 .review-item .mark{flex:none;font-weight:900}
 .review-item .mark.o{color:var(--good)} .review-item .mark.x{color:var(--bad)}
-.app-ref{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:14px;
-  background:#ffffff;color:var(--navy);border:1.5px solid var(--gold);border-radius:12px;padding:13px 15px;font-weight:700;font-size:14px;line-height:1.6}
+.app-ref{display:flex;align-items:center;gap:var(--sp-3);width:100%;text-align:left;margin-top:var(--sp-4);
+  background:var(--surface);color:var(--navy);border:1.5px solid var(--gold);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);font-weight:700;font-size:14px;line-height:1.75;min-height:48px}
 .app-ref .go{margin-left:auto;color:var(--gold);font-weight:900;white-space:nowrap}
-.p-foot{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  margin-top:8px}
-.p-foot .row{display:flex;gap:10px}
-.p-foot .row .btn{flex:1;padding:14px 10px}
+.p-foot{position:sticky;bottom:0;background:var(--bg);padding:var(--sp-3) 0 calc(var(--sp-3) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  margin-top:var(--sp-2)}
+.p-foot .row{display:flex;gap:var(--sp-3)}
+.p-foot .row .btn{flex:1;padding:var(--sp-3) var(--sp-2)}
 .p-foot .row .btn.wide{flex:2}
 
 /* exam palette */
 .palette{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-  padding:13px;margin-bottom:14px}
-.palette .cells{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
-@media(min-width:640px){.palette .cells{grid-template-columns:repeat(10,1fr)}}
+  padding:var(--sp-4);margin-bottom:var(--sp-4)}
+
+@media(min-width:640px){}
 .cell{position:relative;border:1px solid var(--border);background:var(--surface2);color:var(--dim);
-  border-radius:8px;padding:8px 0;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;min-height:38px}
+  border-radius:var(--r-sm);padding:var(--sp-2) 0;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;min-height:48px}
 .cell.ans{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
 
 .cell.cur{box-shadow:0 0 0 2px var(--gold)}
 .cell .mk{position:absolute;top:-7px;right:-2px;font-size:11px;color:var(--gold-deep);font-weight:900}
-.mark-btn{border:1px solid var(--border);background:var(--surface);border-radius:999px;
-  padding:6px 13px;font-size:12.5px;font-weight:700}
+.mark-btn{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-full);
+  padding:var(--sp-2) var(--sp-3);font-size:12px;font-weight:700;min-height:48px}
 .mark-btn.on{border-color:var(--gold);background:var(--surface2);color:var(--gold-deep)}
 
 /* modal */
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(11,45,57,.38);
-  display:flex;align-items:flex-end;justify-content:center;padding:14px;
-  padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  display:flex;align-items:flex-end;justify-content:center;padding:var(--sp-4);
+  padding-bottom:calc(var(--sp-4) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media(min-width:640px){.overlay{align-items:center}}
-.sheet{background:var(--surface);border-radius:18px;padding:22px;width:100%;max-width:460px;max-height:88vh;overflow:auto}
+.sheet{background:var(--surface);border-radius:var(--r-lg);padding:var(--sp-6);width:100%;max-width:460px;max-height:88vh;overflow:auto;overscroll-behavior:contain}
 .sheet h3{margin:0 0 10px;font-size:18px}
-.sheet p{line-height:1.9;font-size:15px}
-.sheet .row{display:flex;gap:10px;margin-top:18px}
+.sheet .sec-title{flex-wrap:wrap}
+.sheet p{line-height:1.9;font-size:16px}
+.sheet .row{display:flex;gap:var(--sp-3);margin-top:var(--sp-4)}
 .sheet .row .btn{flex:1}
 .btn-bad-solid{background:#b3402e;border-color:#b3402e;color:#fff}
 .btn-bad-solid:disabled{opacity:.32}
@@ -234,15 +280,15 @@ body.playing nav.tabbar{display:none}
 .pin-sheet p{text-align:left;margin:0}
 .pin-code{font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.14em;color:var(--gold-deep)}
 .pin-dots{display:flex;justify-content:center;gap:18px;margin:20px 0 8px}
-.pin-dot{width:15px;height:15px;border-radius:50%;border:2px solid var(--dim);background:transparent;transition:background .12s,border-color .12s,transform .12s}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--dim);background:transparent;transition:background var(--dur-fast),border-color var(--dur-fast),transform var(--dur-fast)}
 .pin-dot.on{background:var(--text);border-color:var(--text);transform:scale(1.08)}
-.pin-dots.shake{animation:pin-shake .38s ease}
+.pin-dots.shake{animation:pin-shake var(--dur-slow) var(--ease-std)}
 @keyframes pin-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .pin-status{min-height:22px;margin:0 0 14px;font-size:13px;line-height:1.5;font-weight:700;color:var(--dim);text-align:center}
 .pin-status.ng{color:var(--bad)}
 .pin-status.ok{color:var(--good)}
 .pin-pad{display:grid;grid-template-columns:repeat(3,60px);gap:12px;justify-content:center;margin:0 auto}
-.pin-key{width:60px;height:60px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);
+.pin-key{width:60px;height:60px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);transition:transform var(--dur-fast) var(--ease-std),background var(--dur-fast) var(--ease-std);
   font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .pin-key:active{background:var(--cream-deep);transform:scale(.96)}
@@ -251,23 +297,23 @@ body.playing nav.tabbar{display:none}
 /* 消去の入口はテーマ切替から離し、目立たせない */
 .reset-entry-wrap{margin-top:56px;padding-top:20px;border-top:1px solid var(--border);text-align:center}
 .reset-entry{font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:4px;
-  padding:10px 14px;min-height:44px}
+  padding:var(--sp-3) var(--sp-4);min-height:48px}
 .reset-entry:hover,.reset-entry:focus-visible{color:var(--bad)}
-.fig-overlay{position:fixed;inset:0;z-index:60;background:#ffffff;display:flex;flex-direction:column}
+.fig-overlay{position:fixed;inset:0;z-index:60;background:var(--surface);display:flex;flex-direction:column}
 .fig-tools{display:flex;align-items:center;gap:8px;padding:10px 14px;color:var(--navy);border-bottom:2px solid var(--gold);flex-wrap:wrap}
 .fig-tools b{flex:1 1 160px;font-size:15px;line-height:1.45;min-width:0}
 .fig-tools .fig-pct{font-variant-numeric:tabular-nums;font-weight:900;color:var(--gold-deep);
   font-size:13px;min-width:52px;text-align:center}
-.fig-tools button{border:1px solid var(--gold);color:var(--gold-deep);background:#fff;border-radius:999px;
-  padding:6px 14px;font-weight:900;min-height:40px;min-width:46px}
+.fig-tools button{border:1px solid var(--gold);color:var(--gold-deep);background:var(--surface);border-radius:var(--r-full);
+  padding:var(--sp-2) var(--sp-4);font-weight:900;min-height:48px;min-width:48px}
 .fig-tools button:active{background:var(--surface2)}
 .fig-scroll{flex:1;overflow:auto;padding:10px 10px 18px;touch-action:none;cursor:grab;
   -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .fig-scroll.dragging{cursor:grabbing}
-.fig-inner{background:var(--paper);border:1.5px solid var(--navy);border-radius:10px;padding:8px;margin:0 auto}
+.fig-inner{background:var(--paper);border:1.5px solid var(--navy);border-radius:var(--r-md);padding:var(--sp-2);margin:0 auto}
 .fig-inner svg{width:100%;height:auto;display:block}
 .fig-foot{border-top:1px solid var(--rule-soft);padding:9px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  font-size:13px;line-height:1.75;color:var(--dim);background:#fff}
+  font-size:13px;line-height:1.75;color:var(--dim);background:var(--surface)}
 .fig-foot b{color:var(--navy)}
 .fig-foot .hi,.fig-foot .lo{color:var(--bad);font-weight:900}
 .fig-foot .legend{display:block;margin-top:2px}
@@ -275,48 +321,49 @@ body.playing nav.tabbar{display:none}
 .fig-foot .how{display:block;font-size:12px;color:var(--gold-deep);font-weight:700}
 
 /* result */
-.score-hero{background:#ffffff;color:var(--navy);box-shadow:var(--shadow);
-  border-radius:18px;padding:24px 20px;text-align:center;border:1px solid var(--gold);margin:16px 0}
+.score-hero{background:var(--surface);color:var(--navy);box-shadow:var(--shadow);
+  border-radius:var(--r-lg);padding:var(--sp-6) var(--sp-4);text-align:center;border:1px solid var(--gold);margin:var(--sp-4) 0}
 .score-hero .big{font-size:52px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
-.score-hero .big small{font-size:20px;color:var(--gold)}
+.score-hero .big small{font-size:20px;color:var(--gold-deep)}
 .score-hero .lbl{font-size:13px;color:var(--dim);letter-spacing:.14em;font-weight:700}
 .break-row{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px dashed var(--border);font-size:14px}
 .break-row:last-child{border-bottom:none}
 .break-row .nm{flex:1.4;line-height:1.5;font-weight:700}
 .break-row .val{font-variant-numeric:tabular-nums;font-weight:900;min-width:74px;text-align:right}
 .wrong-item{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
-.wrong-item>button{width:100%;text-align:left;padding:13px 15px;display:flex;gap:9px;align-items:flex-start;line-height:1.7;font-size:14.5px}
-.wrong-item .body{padding:0 15px 15px}
+.wrong-item>button{width:100%;text-align:left;padding:var(--sp-3) var(--sp-4);display:flex;gap:var(--sp-2);align-items:flex-start;line-height:1.75;font-size:14px;min-height:48px}
+.wrong-item .body{padding:0 var(--sp-4) var(--sp-4)}
 
 /* cards */
-.flash{width:100%;min-height:320px;border-radius:18px;border:1.5px solid var(--gold);text-align:left;
-  padding:24px 22px;background:#ffffff;color:var(--text);box-shadow:var(--shadow)}
+.flash{width:100%;min-height:320px;border-radius:var(--r-lg);border:1.5px solid var(--gold);text-align:left;
+  padding:var(--sp-6);background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
 .flash.back{background:var(--surface2);color:var(--text)}
 .flash .tag{font-size:11px;font-weight:900;letter-spacing:.22em;color:var(--gold-deep)}
 .flash.back .tag{color:var(--gold-deep)}
-.flash .txt{white-space:pre-wrap;line-height:1.95;font-size:16.5px;margin-top:14px;display:block}
+.flash .txt{white-space:pre-wrap;line-height:1.95;font-size:16px;margin-top:var(--sp-4);display:block}
 .flash .hint{margin-top:20px;font-size:12px;opacity:.75;display:block}
 .seg{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
 .seg button{border:1px solid var(--border);background:var(--surface);color:var(--dim);
-  border-radius:999px;padding:8px 15px;font-size:13px;font-weight:700}
+  border-radius:var(--r-full);padding:var(--sp-3) var(--sp-4);font-size:13px;font-weight:700;min-height:48px}
 .seg button.on{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
 
 
 /* browse */
 .search-box{display:flex;gap:8px;margin-bottom:12px}
-.search-box input{flex:1;border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;
+.search-box input{flex:1;border:1.5px solid var(--border);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);
   background:var(--surface);color:var(--text);min-width:0}
-.q-row{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;background:var(--surface);
-  border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.q-row{display:flex;gap:var(--sp-3);align-items:flex-start;width:100%;text-align:left;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-2);min-height:48px;
+  transition:border-color var(--dur-fast) var(--ease-std)}
 .q-row .st{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-weight:900;font-size:13px;background:var(--surface2);color:var(--dim);margin-top:2px}
 .q-row .st.ok{background:var(--good-bg);color:var(--good)}
 .q-row .st.ng{background:var(--bad-bg);color:var(--bad)}
 .q-row .stem-sm{font-size:14px;line-height:1.7;flex:1}
-.q-row .meta{font-size:11.5px;color:var(--dim);margin-top:3px}
+.q-row .meta{font-size:12px;color:var(--dim);margin-top:var(--sp-1)}
 
 /* appendix / book html */
-.book-html{line-height:1.9;font-size:15px;overflow-wrap:anywhere}
+.book-html{line-height:1.9;font-size:16px;overflow-wrap:anywhere}
 .book-html p{margin:.55em 0}
 .book-html .app-h2{font-size:19px;font-weight:900;color:var(--navy);border-bottom:2px solid var(--gold);
   padding-bottom:5px;margin:1.3em 0 .6em;line-height:1.5}
@@ -329,10 +376,51 @@ body.playing nav.tabbar{display:none}
 .book-html .app-h4{font-size:15px;font-weight:900;background:var(--surface2);padding:5px 9px;margin:.9em 0 .4em}
 /* 表：白地に紺の見出し、金の罫、淡い縞 */
 .table-scroll{margin:.8em 0 1em;overflow-x:auto;overflow-y:hidden;border:1.5px solid var(--navy);
-  border-radius:8px;background:#fff;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  border-radius:var(--r-sm);background:var(--surface);-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin}
+.table-scroll pre{white-space:pre!important;font-size:13px!important;line-height:1.8!important;padding:var(--sp-3);font-variant-numeric:tabular-nums}
 .table-scroll:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* 問題文の表（本物のグリッド）：罫線・淡色の見出し・数値は右寄せ */
+.table-scroll table.qtbl{border-collapse:separate;border-spacing:0;width:100%;
+  font-size:13.5px;line-height:1.6;font-variant-numeric:tabular-nums}
+.table-scroll table.qtbl+table.qtbl{border-top:1.5px solid var(--navy)}
+.table-scroll table.qtbl caption{caption-side:top;text-align:left;font-weight:900;color:var(--navy);
+  font-size:13.5px;line-height:1.6;padding:var(--sp-3) var(--sp-3) var(--sp-2)}
+.table-scroll table.qtbl th,.table-scroll table.qtbl td{border-right:1px solid var(--rule-soft);
+  border-bottom:1px solid var(--rule-soft);padding:var(--sp-2);text-align:left;vertical-align:top;line-break:strict}
+.table-scroll table.qtbl th:last-child,.table-scroll table.qtbl td:last-child{border-right:none}
+.table-scroll table.qtbl tbody tr:last-child td{border-bottom:none}
+.table-scroll table.qtbl thead th{background:var(--p-gold-50);color:var(--navy);font-weight:900;font-size:12px;
+  line-height:1.55;padding-left:6px;padding-right:6px;overflow-wrap:normal;word-break:normal;word-break:auto-phrase;
+  border-bottom:2px solid var(--gold)}
+.table-scroll table.qtbl td.num{text-align:right;white-space:nowrap}
+.table-scroll table.qtbl th.num{text-align:right}
+.table-scroll table.qtbl td.rowhead{font-weight:700;color:var(--navy);word-break:normal;word-break:auto-phrase}
+.table-scroll table.qtbl td.sec{background:var(--surface2);font-weight:700;color:var(--navy)}
+.table-scroll table.qtbl td{word-break:normal;word-break:auto-phrase}
+.table-scroll table.qtbl.memo td{word-break:normal}
+.table-scroll table.qtbl td.txt{font-weight:400;line-height:1.75}
+.table-scroll table.qtbl td.bld{font-weight:700}
+.table-scroll table.qtbl.memo td.rowhead,.table-scroll table.qtbl.memo td.bld{word-break:normal;word-break:auto-phrase}
+.table-scroll table.qtbl.dense{font-size:13px}
+.table-scroll table.qtbl.dense th,.table-scroll table.qtbl.dense td{padding-left:4px;padding-right:4px}
+.table-scroll table.qtbl tr.sum td{font-weight:700;background:var(--surface2)}
+.table-scroll.figwrap{border:none;background:transparent;overflow:visible}
+.qfig-cap{font-weight:900;color:var(--navy);font-size:13.5px;line-height:1.6;padding:0 var(--sp-3) var(--sp-2)}
+.qfig-box{border:1.5px solid var(--navy);border-radius:var(--r-sm);background:var(--surface);padding:var(--sp-3)}
+.qfig-head{text-align:center;font-weight:700;line-height:1.7;margin-bottom:var(--sp-3)}
+.qfig-sub{font-weight:700;margin-bottom:var(--sp-2)}
+.qfig-inner{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--navy);font-size:13.5px;line-height:1.6;font-variant-numeric:tabular-nums}
+.qfig-inner td{padding:6px 10px;border-bottom:1px solid var(--rule-soft);text-align:left}
+.qfig-inner tbody tr:last-child td{border-bottom:none}
+.qfig-inner td:last-child{text-align:right;white-space:nowrap}
+.qfig-inner td.indent{padding-left:2em}
+.qfig-adline{line-height:1.9}
+.qfig-adline .ad-big{font-size:1.65em;font-weight:900;line-height:1.4}
+html[data-theme="dark"] .qfig-cap{color:var(--text)}
+html[data-theme="dark"] .qfig-box,html[data-theme="dark"] .qfig-inner{border-color:var(--gold)}
+.table-scroll .tbl-notes{font-size:12px;color:var(--dim);line-height:1.7;padding:var(--sp-2) var(--sp-3) var(--sp-3)}
 .book-html table{border-collapse:separate;border-spacing:0;width:100%;margin:0;
-  font-size:13.5px;line-height:1.75;table-layout:auto;font-variant-numeric:tabular-nums}
+  font-size:14px;line-height:1.75;table-layout:auto;font-variant-numeric:tabular-nums}
 .book-html table.wide-4{min-width:680px;table-layout:fixed}
 .book-html table.wide-5{min-width:780px;table-layout:fixed}
 .book-html table.wide-5 th:nth-child(1){width:6%}
@@ -356,19 +444,19 @@ body.playing nav.tabbar{display:none}
   padding:9px 11px;text-align:left;vertical-align:top;overflow-wrap:break-word;line-break:strict}
 .book-html th:last-child,.book-html td:last-child{border-right:none}
 .book-html tbody tr:last-child td{border-bottom:none}
-.book-html thead th{background:var(--navy);color:var(--on-navy);font-weight:900;font-size:13.5px;
+.book-html thead th{background:var(--navy);color:var(--on-navy);font-weight:900;font-size:14px;
   line-height:1.5;border-bottom:3px solid var(--gold);border-right-color:rgba(251,244,232,.28);
   vertical-align:bottom}
-.book-html thead th .th-unit{display:block;font-size:11.5px;font-weight:700;color:var(--cream-deep);
+.book-html thead th .th-unit{display:block;font-size:12px;font-weight:700;color:var(--cream-deep);
   letter-spacing:.02em;margin-top:1px;white-space:nowrap}
-.book-html tbody tr:nth-child(odd){background:#ffffff}
+.book-html tbody tr:nth-child(odd){background:var(--surface)}
 .book-html tbody tr:nth-child(even){background:var(--cream)}
-.book-html td.rowhead{font-weight:700;color:var(--navy);background:#fbf7ee}
-.book-html tbody tr:nth-child(even) td.rowhead{background:#f1e8d5}
+.book-html td.rowhead{font-weight:700;color:var(--navy);background:var(--p-gold-50)}
+.book-html tbody tr:nth-child(even) td.rowhead{background:var(--p-gold-150)}
 .book-html td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;
   font-feature-settings:"tnum" 1}
 .book-html td.num-long{white-space:normal;overflow-wrap:anywhere}
-.book-html td.unit{color:var(--dim);font-weight:700;white-space:nowrap;font-size:12.5px}
+.book-html td.unit{color:var(--dim);font-weight:700;white-space:nowrap;font-size:12px}
 .book-html td.center{text-align:center;white-space:nowrap}
 .book-html button.app-check{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-height:42px;border:1.5px solid var(--gold);border-radius:9px;background:var(--surface);color:var(--cream-deep);font-size:20px;font-weight:900;line-height:1;touch-action:manipulation}
 .book-html button.app-check.on{background:var(--navy);border-color:var(--navy)}
@@ -413,23 +501,24 @@ body.playing nav.tabbar{display:none}
 }
 .book-html .app-list{margin:.4em 0 .4em 1.3em;padding:0}
 .book-html figure.fig{margin:1em auto;background:var(--paper);border:1.5px solid var(--navy);
-  border-radius:10px;padding:8px 8px 0;box-shadow:0 1px 0 var(--cream-deep)}
+  border-radius:var(--r-md);padding:var(--sp-2) var(--sp-2) 0;box-shadow:0 1px 0 var(--cream-deep)}
 .book-html figure.fig svg{width:100%;max-width:100%;height:auto;display:block;background:var(--paper)}
 .book-html .target-flash{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}
-.toc-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);
-  border:1px solid var(--border);border-radius:12px;padding:13px 15px;margin-bottom:8px;font-weight:700;font-size:15px}
+.toc-btn{display:flex;align-items:center;gap:var(--sp-3);width:100%;text-align:left;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--r-md);padding:var(--sp-4);margin-bottom:var(--sp-2);font-weight:700;font-size:15px;min-height:48px;
+  transition:border-color var(--dur-fast) var(--ease-std)}
 .toc-btn .go{margin-left:auto;color:var(--gold-deep);font-weight:900}
 
 /* calendar */
 .cal-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .cal-head b{flex:1;text-align:center;font-size:16px}
-.cal-head button{border:1px solid var(--border);background:var(--surface);border-radius:999px;
-  width:40px;height:40px;font-weight:900}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.cal .dow{text-align:center;font-size:11px;font-weight:900;color:var(--dim);padding:3px 0}
-.cal .day{aspect-ratio:1;border-radius:9px;background:var(--surface2);display:flex;flex-direction:column;
+.cal-head button{border:1px solid var(--border);background:var(--surface);border-radius:var(--r-full);
+  width:48px;height:48px;font-weight:900}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--sp-1)}
+.cal .dow{text-align:center;font-size:12px;font-weight:900;color:var(--dim);padding:3px 0}
+.cal .day{aspect-ratio:1;border-radius:var(--r-sm);background:var(--surface2);display:flex;flex-direction:column;
   align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--dim);position:relative}
-.cal .day .n{font-size:10px;font-weight:900}
+.cal .day .n{font-size:12px;font-weight:900}
 .cal .day.lv1{background:#e8dcbb;color:#6d5518}
 .cal .day.lv2{background:var(--gold);color:var(--navy)}
 .cal .day.lv3{background:var(--navy);color:var(--on-navy)}
@@ -453,9 +542,21 @@ footer .brand{letter-spacing:.3em;font-weight:900;color:var(--gold-deep)}
 ruby{ruby-align:center} rt{font-size:.52em;letter-spacing:0;opacity:.85;font-weight:400} .theme-switch{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
 .theme-switch .lbl{font-size:12px;font-weight:900;color:var(--dim);letter-spacing:.08em}
 .theme-seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;padding:3px;background:var(--surface);gap:2px}
-.theme-seg button{border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--dim);min-height:34px;white-space:nowrap}
+.theme-seg button{border-radius:var(--r-full);padding:var(--sp-2) var(--sp-3);font-size:12px;font-weight:700;color:var(--dim);min-height:40px;white-space:nowrap}
 .theme-seg button.on{background:var(--navy);color:var(--on-navy)}
 .card .theme-switch{margin-top:4px}
+/* 出題範囲セレクタ（theme-seg流用箇所）：未選択も個別チップとして見える形にする。
+   コンテナのインラインスタイル（display:flex等）を上書きするため display/gap のみ !important */
+.theme-seg[aria-label="出題範囲"]{display:grid!important;grid-template-columns:repeat(3,1fr);gap:var(--sp-2)!important;
+  width:100%;padding:0;border:none;border-radius:0;background:transparent}
+.theme-seg[aria-label="出題範囲"] button{flex:none;min-width:0;min-height:56px;padding:var(--sp-2) var(--sp-1);
+  border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--surface2);
+  color:var(--text);font-size:14px;font-weight:700;line-height:1.4;white-space:normal;
+  transition:transform var(--dur-fast) var(--ease-std),background var(--dur-fast) var(--ease-std)}
+.theme-seg[aria-label="出題範囲"] button .small{font-size:12px;color:var(--dim)}
+.theme-seg[aria-label="出題範囲"] button.on{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}
+.theme-seg[aria-label="出題範囲"] button.on .small{color:var(--on-navy);opacity:.85}
+.theme-seg[aria-label="出題範囲"] button:active{transform:scale(.97)}
 /* スマホ全画面の読みやすさ：細い列・途中折れ・余白不足を避ける */
 .nobr{white-space:nowrap}
 .book-html th.short-label,.book-html td.short-label{white-space:nowrap}
@@ -464,12 +565,12 @@ ruby{ruby-align:center} rt{font-size:.52em;letter-spacing:0;opacity:.85;font-wei
 .fig-cap .legend .lg{white-space:nowrap}
 .empty{text-wrap:balance}
 @media(max-width:640px){
-  .hero{padding:20px 0 18px}
+  .hero{padding:var(--sp-4) 0}
   .hero img.cover{width:82px}
-  .hero-in{gap:13px}
+  .hero-in{gap:var(--sp-3)}
   .hero h1{font-size:23px}
   .hero .sub{font-size:13px;line-height:1.75}
-  .stat-row{grid-template-columns:repeat(2,1fr);gap:9px}
+  .stat-row{grid-template-columns:repeat(2,1fr);gap:var(--sp-2)}
   .stat{padding:13px 10px}
   .stat b{font-size:20px}
   .stat span{font-size:12px;white-space:nowrap}
@@ -479,8 +580,8 @@ ruby{ruby-align:center} rt{font-size:.52em;letter-spacing:0;opacity:.85;font-wei
   .subj .meta{display:block;margin-top:2px;white-space:nowrap}
   .subj .prog{order:4;flex:1 1 calc(100% - 24px);margin-left:24px}
   .subj .pct{order:3;min-width:44px}
-  .menu-btn{padding:15px 14px}
-  .menu-btn .desc{line-height:1.7}
+  .menu-btn{padding:var(--sp-4)}
+  .menu-btn .desc{line-height:1.75}
   .sec-title{align-items:flex-start}
   .sec-title h2{line-height:1.45}
   .sec-title .right{flex:none;padding-top:3px;white-space:nowrap}
@@ -491,19 +592,19 @@ ruby{ruby-align:center} rt{font-size:.52em;letter-spacing:0;opacity:.85;font-wei
   .break-row .val{grid-column:2;min-width:0}
   .hist-row{flex-wrap:wrap;row-gap:3px}
   .hist-row>span:nth-child(2){flex:1 1 120px}
-  .palette{padding:14px}
-  .palette .cells{grid-template-columns:repeat(7,1fr);gap:7px}
-  .palette .cell{min-height:42px;font-size:13px}
+  .palette{padding:var(--sp-3)}
+  .sheet .palette .cells{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-2)}
+  .palette .mark-btn{min-width:0;min-height:0;padding:0;aspect-ratio:1/1;font-size:13px}
   .palette p{line-height:1.85}
-  .flash{min-height:280px;padding:22px 20px}
+  .flash{min-height:280px;padding:var(--sp-6) var(--sp-4)}
   .q-meta{gap:7px}
   .flag-btn,.mark-btn{margin-left:0}
-  .sheet{padding:20px 17px}
-  .book-html{font-size:15px;line-height:1.95}
+  .sheet{padding:var(--sp-4)}
+  .book-html{font-size:16px;line-height:1.95}
   .book-html p{margin:.65em 0}
   .book-html .app-list li{margin:.35em 0;line-height:1.9}
-  .toc-btn{line-height:1.55;padding:14px 15px}
-  .search-box input{font-size:14px}
+  .toc-btn{line-height:1.55;padding:var(--sp-4)}
+  .search-box input{font-size:16px}
   .book-html table{font-size:12.8px}
   .book-html th,.book-html td{padding:8px 7px}
 }
@@ -512,21 +613,26 @@ ruby{ruby-align:center} rt{font-size:.52em;letter-spacing:0;opacity:.85;font-wei
 html[data-theme="dark"]{color-scheme:dark}
 html[data-theme="light"]{color-scheme:light}
 html[data-theme="dark"]{
-  --bg:#060D18; --surface:#0C2342; --surface2:#123058; --text:#f4f8fa; --dim:#b9cad2;
-  --border:#274B73; --navy:#1D4E79; --navy2:#2A6DA8; --on-navy:#F2F7FB;
-  --gold:#c9a75a; --gold-deep:#e6cf96; --cyan:#29ABE2; --good:#6fdba2; --good-bg:#123d2c;
-  --bad:#ffa08c; --bad-bg:#4a241d;
-  --paper:#FFFFFF; --cream:#0C2342; --cream-deep:#D9E6F0; --rule:#2C517A; --rule-soft:#1D3D63;
-  --shadow:0 2px 12px rgba(0,0,0,.38);
+  --bg:var(--p-night-950); --surface:var(--p-night-900); --surface2:var(--p-night-800);
+  --text:var(--p-night-text); --dim:var(--p-night-dim);
+  --border:var(--p-navy-600); --navy:var(--p-navy-800); --navy2:var(--p-navy-700); --on-navy:var(--p-mist-50);
+  --gold:var(--p-gold-400); --gold-deep:var(--p-gold-300); --cyan:var(--p-cyan-500);
+  --good:var(--p-good-dark); --good-bg:#123d2c;
+  --bad:var(--p-bad-dark); --bad-bg:#4a241d;
+  --paper:var(--p-paper); --cream:var(--p-night-900); --cream-deep:var(--p-mist-200);
+  --rule:#2C517A; --rule-soft:#1D3D63;
+  --shadow:none;
 }
 html[data-theme="dark"] body{background:var(--bg);color:var(--text)}
 html[data-theme="dark"] .hero{background:var(--bg);color:var(--text);border-bottom-color:var(--gold)}
 html[data-theme="dark"] .hero img.cover{box-shadow:0 10px 28px rgba(0,0,0,.6)}
-html[data-theme="dark"] nav.tabbar{background:#0a2a3a;box-shadow:0 -2px 14px rgba(0,0,0,.45)}
+html[data-theme="dark"] nav.tabbar{background:var(--p-night-850);box-shadow:0 -2px 14px rgba(0,0,0,.45)}
 html[data-theme="dark"] nav.tabbar button.on{color:var(--text)}
 html[data-theme="dark"] .btn-navy{border-color:var(--gold)}
 html[data-theme="dark"] .btn-gold{color:#0D213F}
 html[data-theme="dark"] .theme-seg button.on{background:var(--gold);color:#0D213F}
+html[data-theme="dark"] .theme-seg[aria-label="出題範囲"] button.on{border-color:var(--gold)}
+html[data-theme="dark"] .theme-seg[aria-label="出題範囲"] button.on .small{color:#0D213F;opacity:.75}
 html[data-theme="dark"] .score-hero{background:var(--surface);color:var(--text)}
 html[data-theme="dark"] .flash{background:var(--surface);color:var(--text)}
 html[data-theme="dark"] .flash.back{background:var(--surface2);color:var(--text)}
@@ -537,7 +643,7 @@ html[data-theme="dark"] .seg button.on{background:var(--gold);color:#0D213F;bord
 html[data-theme="dark"] .cell.ans{background:var(--gold);color:#0D213F;border-color:var(--gold)}
 html[data-theme="dark"] .cal .day.lv3{background:#D9E6F0;color:#0D213F}
 html[data-theme="dark"] .overlay{background:rgba(2,12,18,.62)}
-html[data-theme="dark"] .btn-bad-solid{background:#ffa08c;border-color:#ffa08c;color:#3d130c}
+html[data-theme="dark"] .btn-bad-solid{background:var(--p-bad-dark);border-color:var(--p-bad-dark);color:#3d130c}
 html[data-theme="dark"] .pin-key:active{background:var(--navy2)}
 html[data-theme="dark"] .fig-overlay{background:var(--bg)}
 html[data-theme="dark"] .fig-tools{color:var(--text)}
@@ -557,15 +663,19 @@ html[data-theme="dark"] .book-html .app-h2,
 html[data-theme="dark"] .book-html h4.app-h3,
 html[data-theme="dark"] .book-html h5.app-h3{color:var(--text)}
 html[data-theme="dark"] .table-scroll{background:var(--surface);border-color:var(--gold)}
+html[data-theme="dark"] .table-scroll table.qtbl caption{color:var(--text)}
+html[data-theme="dark"] .table-scroll table.qtbl thead th{background:var(--p-night-750);color:var(--text)}
+html[data-theme="dark"] .table-scroll table.qtbl td.rowhead,
+html[data-theme="dark"] .table-scroll table.qtbl td.sec{color:var(--text)}
 html[data-theme="dark"] .book-html thead th{background:#0D213F;color:var(--on-navy)}
 html[data-theme="dark"] .book-html tbody tr:nth-child(odd){background:var(--surface)}
 html[data-theme="dark"] .book-html tbody tr:nth-child(even){background:var(--cream)}
-html[data-theme="dark"] .book-html td.rowhead{color:var(--text);background:#14384a}
-html[data-theme="dark"] .book-html tbody tr:nth-child(even) td.rowhead{background:#173f52}
+html[data-theme="dark"] .book-html td.rowhead{color:var(--text);background:var(--p-night-750)}
+html[data-theme="dark"] .book-html tbody tr:nth-child(even) td.rowhead{background:var(--p-night-740)}
 html[data-theme="dark"] .book-html td .threshold{color:var(--text)}
 @media(max-width:640px){
   html[data-theme="dark"] .book-html table.card-table tbody tr{background:var(--surface);border-color:var(--gold)}
-  html[data-theme="dark"] .book-html table.card-table tbody tr:nth-child(even){background:#12394c}
+  html[data-theme="dark"] .book-html table.card-table tbody tr:nth-child(even){background:var(--p-night-760)}
   html[data-theme="dark"] .book-html table.card-table td.rowhead{background:transparent}
   html[data-theme="dark"] .book-html table.compare-table td:nth-child(3){color:var(--dim)}
   html[data-theme="dark"] .book-html table.compare-table td:nth-child(4){background:var(--cream);border-color:var(--rule)}
@@ -576,12 +686,12 @@ html[data-theme="dark"] input::placeholder{color:var(--dim);opacity:.85}
 
 /* ===== 合格お祝い（花火） ===== */
 .pass-celebration{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
-  padding:24px;background:var(--celebration-bg);cursor:pointer;opacity:1;transition:opacity .35s ease}
+  padding:var(--sp-6);background:var(--celebration-bg);cursor:pointer;opacity:1;transition:opacity var(--dur-slow) var(--ease-std)}
 .pass-celebration.leaving{opacity:0;pointer-events:none}
 .pass-celebration canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pass-celebration-card{position:relative;text-align:center;color:#F2F7FB;border:1px solid rgba(201,167,90,.85);
   border-radius:18px;padding:30px 34px 24px;background:rgba(0,0,0,.18);box-shadow:0 18px 50px rgba(0,0,0,.28);
-  animation:pass-celebration-in .55s ease-out both;max-width:min(92vw,430px)}
+  animation:pass-celebration-in var(--dur-slow) var(--ease-out) both;max-width:min(92vw,430px)}
 .pass-celebration-card .pass-label{font-size:12px;font-weight:800;letter-spacing:.28em;color:#e6cf96}
 .pass-celebration-card h2{margin:10px 0 8px;font-family:Georgia,"Times New Roman",serif;
   font-size:clamp(30px,8vw,44px);font-weight:600;letter-spacing:.04em;line-height:1.15;color:#fffaf0}
@@ -791,12 +901,205 @@ function subjChip(q){return '<span class="chip" style="background:'+(SUBJ_COLORS
 function srcLabel(q){return "第"+q.exam+"回 問"+q.num+"（"+q.period+"）";}
 function flagBtn(q){const on=qst(q.id)&&qst(q.id).flagged;return '<button type="button" class="flag-btn'+(on?" on":"")+'" data-act="flag" data-id="'+q.id+'" aria-pressed="'+!!on+'">'+(on?"★ 苦手":"☆ 苦手")+'</button>';}
 function formatProse(text){return esc(text);}
+/* ===== 表のグリッド描画 =====
+   q.table（2つ以上のスペースで区切られたテキスト）を本物の表に変換する。
+   データ文字列そのものは一切変更しない（並べ替え・結合はすべて描画側）。
+   列対応を安全に復元できない表は TBL_FALLBACK に理由を記録し、従来のテキスト表示にする。 */
+const TBL_FALLBACK={
+};
+/* t:キャプション行数 / h:見出し行数（テキストから読む） / head:見出しを明示指定（hl=元の見出し行数）
+   hp:見出し行の不足セルを前("front")・後("end")どちらに詰めるか / bp:データ行の詰め方向
+   glue:先頭セルに連結した数値を分離（40-91） / join:先頭側のセルを結合してこの列数にする（39-67）
+   sec:区切りなしの単独行を区切り行にする / notesEnd:末尾からこの行数を注記にする */
+const TBL_CFG={
+ "36-182":{t:1,h:0},
+ "36-191":{t:2,h:1,notesEnd:1},
+ "36-195":{t:2,h:1,hp:"end"},
+ "37-147":{t:1,h:1},
+ "37-163":{t:1,h:1},
+ "37-192":{t:2,hl:1,head:[["","純使用量（g）"]]},
+ "38-3":{t:1,h:1},
+ "38-5":{t:2,h:1},
+ "40-5":{t:1,hl:2,head:[["",{t:"10 万人年に対する罹患率",s:4}],["","肺がん","脳卒中","虚血性心疾患","COPD"]]},
+ "38-85":{t:3,hl:2,head:[["参照\n体重","基礎代謝\n基準値","体重\n増加量","エネルギー\n密度","エネルギー\n蓄積量"],["（kg）","（kcal/kg\n体重/日）","（kg/年）","（kcal/g）","（kcal/日）"]]},
+ "38-92":{t:1,h:1},
+ "38-194":{t:1,hl:2,head:[["変化量※2 の平均値","変化量※2 の平均値の95％信頼区間","","人数※1"]]},
+ "39-4":{t:1,hl:3,head:[["年齢階級","A地域","B地域","基準集団"],["","人口（人）","人口（人）","死亡率（人口1万対）"]]},
+ "39-5":{t:1,hl:3,head:[["スクリーニング試験",{t:"集団A",s:2},{t:"集団B",s:2}],["","疾病あり（人）","疾病なし（人）","疾病あり（人）","疾病なし（人）"]]},
+ "39-66":{t:1,hl:1,head:[["レチノール","α─カロテン","β─カロテン","β─クリプト\nキサンチン"]]},
+ "39-67":{t:1,h:1,join:3},
+ "39-93":{t:1,h:1},
+ "39-199":{t:1,h:3},
+ "39-200":{t:1,h:3},
+ "40-3":{t:1,h:1},
+ "40-67":{t:1,h:1},
+ "40-91":{t:1,h:1,glue:1},
+ "40-95":{t:1,h:1},
+ "40-158":{t:1,h:1,bp:"front"},
+ "40-162":{t:1,h:1},
+ "40-164":{t:1,hl:3,head:[["施設","提供食数（食）",{t:"従業員数（人）",s:2}],["","","正社員","パートタイマー"]]},
+ "40-193":{t:2,hl:3,bp:"front",head:[["",{t:"体格区分",s:3}],["","","やせ（低体重）","普通体重","肥満"],["","","（250 人）","（700 人）","（50 人）"]]},
+ "40-195":{t:2,hl:3,bp:"front",head:[["",{t:"体格区分",s:3}],["","","やせ（低体重）","普通体重","肥満"],["","","（250 人）","（700 人）","（50 人）"]]},
+ "40-196":{t:1,h:2,bp:"front",sec:1,notesEnd:3},
+ "37-67":{manual:{caption:["表　ビタミンC 含有量","（可食部100 g 当たり）"],head:[["","ビタミンＣ"],["","mg"]],body:[{sec:"モロヘイヤ"},["茎葉、生","65"],["茎葉、ゆで","11"]],notes:[]}},
+ "39-161":{manual2:[
+   {caption:["表1　定食の主食種類別の提供頻度"],head:[["主食の種類","回/月"]],body:[["ご飯","20"],["パン","3"],["めん","7"]],notes:[]},
+   {caption:["表2　定食の食品構成表（抜粋）"],head:[["食品群","小分類","重量","エネルギー"],["","","（g）","（kcal）"]],body:[[{t:"穀類",r:4},"米類","60","215"],[null,"パン類","6","18"],[null,"めん類","30","51"],[null,"その他穀類","4","15"]],notes:[]}
+ ]},
+ "37-4":{"manual": {"caption": ["表　ある年のA 地域とB 地域における年齢階級別（15～49 歳）の女性の人口と出生の状況"], "head": [["年齢階級", {"t": "Ａ地域", "s": 3}, {"t": "Ｂ地域", "s": 3}], ["", "女性の人口\n（人）", "出生数\n（人）", "年齢別\n出生率の合計※1", "女性の人口\n（人）", "出生数\n（人）", "年齢別\n出生率の合計※1"]], "body": [["15～19 歳", "3，000", "10", "0.017", "30，000", "50", "0.008"], ["20～24 歳", "3，000", "90", "0.150", "30，000", "550", "0.092"], ["25～29 歳", "2，500", "190", "0.380", "30，000", "2，250", "0.375"], ["30～34 歳", "3，000", "240", "0.400", "32，500", "3，150", "0.485"], ["35～39 歳", "3，500", "150", "0.214", "37，500", "2，175", "0.290"], ["40～44 歳", "4，500", "45", "0.050", "40，000", "525", "0.066"], ["45～49 歳", "4，500", "0", "0.000", "40，000", "25", "0.003"], ["合計", "24，000", "725", "1.211", "240，000", "8，725", "1.318※2"]], "notes": ["※1 例えば15～19 歳の値は、（母の年齢別出生数÷年齢別女性の人口）の15～19 歳の合計である。", "※2 掲載の数値は四捨五入のため、合計が合わない。"]}},
+ "37-88":{"manual": {"caption": ["表　要因加算法によって求めた妊娠中期における鉄の合計必要量・EAR（付加量）・RDA（付加量）"], "head": [["胎児中への鉄貯蔵量、\n臍帯・胎盤中への鉄貯蔵量、\n循環血液量の増加に伴う鉄需要量の合計\n（mg/期）", "合計必要量※\n（mg/日）", "EAR（付加量）\n（mg/日）", "RDA（付加量）\n（mg/日）"]], "body": [["250", "2.68", "6.7", "8.0"]], "notes": ["日本人の食事摂取基準（2025 年版）を一部改変", "※ 合計必要量：妊娠中期の胎児中への鉄貯蔵量、臍帯・胎盤中への鉄貯蔵量、循環血液量の増加に伴う鉄", "需要量の合計を妊娠中期の日数（280 日/ 3）で除して求めた。"]}},
+ "38-67":{"manual": {"caption": ["表  うどん100 g 当たりに含まれる食塩相当量", "および調理による重量変化率※1"], "head": [["", "", "食塩相当量（g）", "重量変化率（％）"]], "body": [["うどん", "生", "2.5", "-"], ["うどん", "ゆで", "0.3", "180※2"]], "notes": ["※1 日本食品標準成分表2020 年版（八訂）からの抜粋", "※2 調理方法（概要）：10 倍量の湯を用いてゆで→湯切り"]}},
+ "38-178":{"manual": {"memo": true, "caption": ["表　食事メモ"], "head": [["朝食", "昼食", "夕食", "間食"]], "body": [["トースト（6 枚切1 枚）", "おにぎり（1 個）", "ご飯（茶碗1 杯）", "シュークリーム（1 個）"], ["いちごジャム", "卵焼き", "鶏肉の照り焼き", "シャーベット（1 個）"], ["オレンジジュース", "シューマイ（2 個）", "プチトマト（2 個）", ""], ["ヨーグルト", "唐揚げ（2 個）", "冷奴", ""], ["", "レタス", "", ""]], "notes": []}},
+ "38-179":{"manual": {"memo": true, "caption": ["表　患者の普段の食事内容"], "head": [["朝食", "昼食（給食）", "間食（午後4 時）", "夕食", "間食（午後8 時）"]], "body": [["ご飯（150 g）", "ご飯（おかわり1 回）", "アイスクリーム\n（1 カップ）", "ご飯（150 g）", "牛乳（コップ1 杯）"], ["焼きのり", "八宝菜", "ポテトチップス\n（小1 袋）", "照り焼きチキン（100 g）", ""], ["即席味噌汁\n（粉末タイプ1 袋）", "鯵の南蛮漬け", "", "フライドポテト（35 g）", ""], ["", "フルーツ白玉", "", "ミニトマト（3 個）", ""], ["", "牛乳（1 本）", "", "大根とわかめの味噌汁（1 杯）", ""], ["", "", "", "みかん（小2 個）", ""], ["", "", "", "麦茶（コップ1 杯）", ""]], "notes": []}},
+ "38-187":{"manual": {"memo": true, "caption": ["表　患者の普段の食事内容"], "head": [["朝食", "昼食", "間食", "夕食"], ["（午前7 時）", "（正午）", "（午後3 時）", "（午後6 時）"]], "body": [["レトルト粥（250 g）", "レトルト粥（250 g）", "クッキー（2 枚）", "レトルト粥（250 g）"], ["たくあん（2 枚）", "コロッケ（1 個）", "カフェオレ（1 杯）", "餃子（5 個）"], ["緑茶（1 杯）", "鶏唐揚げ（50 g×2 個）", "", "冷奴（200 g）"], ["", "味噌汁（1 杯）", "", "枝豆（20 g）"], ["", "野菜ジュース（200 mL）", "", "日本酒（1 合）"], ["", "ゼリー（1 個）", "", ""]], "notes": []}},
+ "38-192":{"manual": {"caption": ["表　全粥の調理作業指示書（20 食分）"], "head": [], "body": [["米と水の配合の重量比率", "1 ：6"], ["沸騰継続時の水の蒸発量（g/分）", "40"], {"sec": "＜作業手順＞"}, {"txt": "①米を計量する。"}, {"txt": "②洗米する。"}, {"txt": "③寸胴鍋に洗米した米を入れる。"}, {"txt": "④加える水を計量する。"}, {"txt": "⑤寸胴鍋に計量した水を入れ、30 分間米を浸漬する。"}, {"txt": "⑥寸胴鍋に蓋をして加熱する。"}, {"txt": "⑦沸騰したら、蓋をとり、弱火で30 分間沸騰を継続させる。"}, {"txt": "⑧最後に蓋をして10 分間蒸らす。"}, {"txt": "⑨計量して盛り付ける。"}], "notes": []}},
+ "39-121":{"manual": {"memo": true, "caption": ["表　普段の食事内容"], "head": [["朝食", "昼食（弁当）", "夕食"]], "body": [["ご飯（150 g）", "ご飯（200 g）", "ご飯（150 g）"], ["納豆（40 g）", "卵焼き（3切れ）", "刺身（100 g）"], ["鶏卵（1個）", "鶏唐揚げ（60 g）", "冷奴（200 g）"], ["味噌汁（1杯）", "ウインナー（40 g）", "肉野菜炒め（1皿）"], ["", "温野菜（80 g）", "焼酎（25 度）（360 mL）"], ["", "マヨネーズ（10 g）", ""]], "notes": []}},
+ "39-176":{"manual": {"memo": true, "caption": ["表1　患者の普段の食事内容"], "head": [["朝食", "昼食", "間食", "夕食"]], "body": [["ハニーバタートースト\n（食パン6枚切2枚\n（はちみつ15 g\nバター15 g", "和風たらこパスタ（1人前）", "ぶどうパン（2個）", "ご飯（200 g）"], ["ゆでブロッコリー（50 g）", "トマトサラダ\n（トマト50 g、たまねぎ40 g）", "ミルクティー\n（無糖・牛乳60 mL）", "焼き鮭（1切れ）"], ["カフェオレ\n（無糖・牛乳60 mL）", "バナナヨーグルト\n（バナナ1/2 本\n（加糖ヨーグルト60 g", "", "ポテトサラダ\n（じゃがいも50 g\n（きゅうり10 g\nにんじん10 g"], ["キウイフルーツ（1個）", "", "", "具だくさんの味噌汁\n（豆腐30 g、だいこん30 g\n（しめじ20 g"]], "notes": []}},
+ "39-177":{"manual": {"memo": true, "caption": ["表2　食事メモ"], "head": [["朝食", "昼食", "間食", "夕食"]], "body": [["トースト（8枚切2枚）", "わかめうどん（1人前）", "ミルクティー\n（無糖・牛乳60 mL）", "ご飯（150 g）"], ["バター", "ほうれん草の白和え", "みかん（2個）", "豚カツ、キャベツ、トマト"], ["ツナサラダ\n（ツナ、レタス、トマト\n（ノンオイルドレッシング", "無糖ヨーグルト（60 g）", "", "なすときのこの炒め物"], ["カフェオレ\n（無糖・牛乳60 mL）", "", "", "きゅうりの酢の物"], ["バナナ（1本）", "", "", "りんご（1/2 個）"]], "notes": []}},
+ "39-182":{"manual": {"memo": true, "caption": ["表　食事メモ"], "head": [["朝食", "昼食", "夕食"]], "body": [["ご飯（160 g）", "天丼\n（ご飯200 g、きす2尾\n（えび3本、かぼちゃ1切", "ご飯（200 g）"], ["卵焼き（卵1/2 個）", "こまつなと油揚げの煮びたし\n（小鉢1杯）", "つくねの甘だれ焼き（100 g）"], ["焼きなす（なす1本）", "", "じゃがいもの煮物（小鉢1杯）"], ["紅白なます（小鉢1杯）", "", "揚げ出し豆腐（100 g)"], ["りんご（1/4 個）", "", "山芋のすりおろし（小鉢1杯）"]], "notes": []}},
+ "39-188":{"manual": {"caption": ["表　自宅での食事記録"], "head": [["時", {"t": "食事", "s": 2}]], "body": [["6（起床）", "", ""], ["7", "朝食", "ロールパン　2個（60 g）\n野菜サラダ（キャベツ30 g、トマト20 g）\n茹で卵　1個\n牛乳　1本（200 mL)"], ["10", "間食", "コーヒー　1杯（砂糖大さじ1杯）\n大福　1個（50 g）"], ["12", "昼食", "ご飯（150 g）\n刺身（まぐろ60 g）\n味噌汁　1杯\n肉じゃが\nオレンジ　1/4 個"], ["15", "間食", "コーヒー　1杯（砂糖大さじ1杯）\nカステラ　1切れ（50 g）"], ["18", "夕食", "ご飯（150 g）\n鶏肉の照り焼き（80 g）\n切干大根の煮物\n湯豆腐（100 g）"], ["21（就寝）", "", ""]], "notes": []}},
+ "40-66":{"manual": {"caption": ["表　ある食品の可食部100 g 当たりの成分値"], "head": [[{"t": "可食部100 g 当たり", "s": 9}], ["", {"t": "たんぱく質", "s": 2}, {"t": "脂質", "s": 2}, {"t": "炭水化物", "s": 4}], ["", "", "", "", "", {"t": "利用可能炭水化物※", "s": 2}, "", ""], ["エネルギー", "アミノ酸組成による\nたんぱく質", "たんぱく質", "脂肪酸の\nトリアシルグリセロール当量", "脂質", "利用可能炭水化物\n（単糖当量）", "差引き法による\n利用可能炭水化物", "食物繊維総量", "炭水化物"]], "body": [["kcal", {"t": "（・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・g・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・）", "s": 8}], ["A", "B", "C", "D", "E", "F", "G", "H", "I"]], "notes": ["※利用可能炭水化物を計算に含める場合には、F を用いる。", "日本食品標準成分表2020 年版（八訂）を基に作成", "エネルギー換算係数", "アミノ酸組成によるたんぱく質、たんぱく質　4kcal/g", "脂肪酸のトリアシルグリセロール当量、脂質　9kcal/g", "利用可能炭水化物（単糖当量）　3. 75 kcal/g", "差引き法による利用可能炭水化物、炭水化物　4kcal/g", "食物繊維総量　2kcal/g"]}},
+ "40-97":{"manual": {"memo": true, "caption": ["表　発生当日と発生2日目に提供された食事内容", "（成人1人当たり）"], "head": [["発生当日", "発生2日目"]], "body": [["おにぎり 2個（100 g/個）", "おにぎり2個（100 g/個）"], ["", "ロールパン2個（30 g/個）"], ["", "魚肉ソーセージ 1本（75 g/本）"], ["", "野菜ジュース（200 mL）"], ["", "牛乳（200 mL）"]], "notes": ["両日とも、水分は十分に提供されている。"]}},
+ "40-142":{"manual": {"caption": ["表　食物摂取状況調査の記録（抜粋）"], "head": [[{"t": "家族が食べたもの、飲んだもの（水以外）は全て記載して下さい", "s": 4}, {"t": "その料理は、誰がどの割合で食べましたか？\n（残した分があれば「残食分」に書いて下さい）", "s": 10}], ["料理名", "食品名", "使用量（重量または\n目安量とその単位）", "廃棄量", "氏名 太郎 1", "氏名 花子 2", "氏名 栄子 3", "氏名 4", "氏名 5", "氏名 6", "氏名 7", "氏名 8", "氏名 9", "残食分 残"]], "body": [[{"t": "ほうれんそう\nとウインナー\nのソテー", "r": 4}, "ほうれんそう・生", "300 g（廃棄部込み）", "株元", "1", "1", "2", "", "", "", "", "", "", "1"], [null, "ウインナー", "4本", "", "", "", "", "", "", "", "", "", "", ""], [null, "サラダ油", "小さじ1", "", "", "", "", "", "", "", "", "", "", ""], [null, "塩・こしょう", "少々", "", "", "", "", "", "", "", "", "", "", ""]], "notes": ["※図中の下矢印（↓）は、上の数字と同じであることを示す。"]}},
+ "40-172":{"manual2": [{"caption": ["表　個別相談で聞き取った生活習慣と食事内容", "（生活習慣）"], "head": [], "body": [{"txt": "児童は、幼児期から好き嫌いをせず、食べることが好きで食べる速度も速い。1年生の時\nから給食は完食し、おかわりがある時は、それを楽しみにしている。\n4歳から週1回スイミングに通っていたが、3年生で塾に通い始めたのをきっかけにやめ\nた。4年生から塾が週4回となり、時間も2時間（17 時30 分〜19 時30 分）になった。塾に\n行く前にコンビニに立ち寄り間食をするようになり、夕食の時間も遅くなった。夕食は、お\nかずが大皿に盛りつけられ、好きなだけ皿に取って食べている。"}], "notes": []}, {"memo": true, "caption": ["（塾がある日の食事内容）"], "head": [["朝食（7時頃）", "昼食（給食）", "間食（17 時頃）", "夕食（20 時頃）"]], "body": [["トースト（4枚切り1枚）", "コッペパン", "メロンパン（1個）", "ご飯（1膳）"], ["ブルーベリージャム（小さじ1）", "ホワイトシチュー", "サイダー（加糖、500 mL）", "味噌汁（1杯）"], ["牛乳（コップ1杯）", "ホットサラダ", "", "鶏のから揚げ（150 g）"], ["", "牛乳", "", "ポテトサラダ（100 g）"], ["", "ホワイトシチューおかわり\n（+ 0. 3 人前）", "", ""]], "notes": []}]},
+ "40-173":{"manual": {"memo": true, "caption": ["表　患者の普段の食事内容"], "head": [["朝食", "昼食", "間食", "夕食"]], "body": [["あんパン（1個）", "とんかつ定食", "缶コーヒー\n（ブラック・無糖、1缶）", "ご飯3杯（600 g）"], ["クリームパン（1個）", "ご飯3杯（600 g）", "肉まん（1個）", "チキンソテー（むね肉、2枚）"], ["コーヒー\n（ブラック・無糖、1杯）", "とんかつ（ロース肉、1枚）", "", "野菜炒め（大盛り）"], ["バナナ（1本）", "キャベツ千切り", "", "かぼちゃの煮物（小鉢1杯）"], ["", "ほうれんそうのお浸し\n（小鉢1杯）", "", ""], ["", "味噌汁\n（ねぎ・わかめ、1杯）", "", ""], ["", "しば漬け", "", ""]], "notes": []}},
+ "40-177":{"manual": {"memo": true, "caption": ["表　食事メモ"], "head": [["朝食", "昼食", "夕食"]], "body": [["ご飯（200 g）", "ご飯（200 g）", "チャーシュー丼\n（ご飯200 g\n（チャーシュー6枚"], ["大根の味噌汁（1杯）", "あじ塩焼き（中1尾）", "中華風コーンスープ（1杯）"], ["納豆（1パック）", "冷奴（小鉢1杯）", ""], ["バナナ（1本）", "かぼちゃの煮物（小鉢1杯）", ""], ["低脂肪牛乳（180 mL）", "", ""]], "notes": []}},
+ "40-186":{"manual": {"memo": true, "caption": ["表　食事メモ"], "head": [["", "1日目", "2日目", "3日目"]], "body": [["朝食", "ロールパン（小1個）", "ロールパン（小1個）", "ロールパン（小1個）"], ["", "炒り卵（卵1/2 個）", "炒り卵（卵1/2 個）", "いちごジャム（10 g）"], ["", "ぶどう（8粒）", "ぶどう（8粒）", "キウイフルーツ（1個）"], ["", "牛乳（100 mL）", "牛乳（100 mL）", "牛乳（100 mL）"], ["昼食", "冷やしうどん（130 g）", "そうめん（130 g）", "そうめん（130 g）"], ["", "ゆで卵（1個）", "ミニトマト（1個）", "ミニトマト（1個）"], ["", "ほうれんそうのお浸し（小鉢1杯）", "きゅうり（1/4 本）", "きゅうり（1/4 本）"], ["", "ぶどう（8粒）", "ロースハム（1枚）", "ロースハム（1枚）"], ["", "ヨーグルト（70 g）", "ヨーグルト（70 g）", "キウイフルーツ（1個）"], ["", "", "", "ヨーグルト（70 g）"], ["夕食", "ご飯（70 g）", "ご飯（70 g）", "ご飯（70 g）"], ["", "焼き鮭（40 g）", "冷奴（小鉢1杯）", "まぐろの刺身（3切れ）"], ["", "もずくの酢の物（小鉢1杯）", "焼きなす（小1本）", "サラダ\n（きゅうり、トマト\n（ドレッシング"], ["", "なすの味噌汁（1杯）", "わかめの味噌汁（1杯）", "なめこの味噌汁（1杯）"]], "notes": []}},
+ "35-180":{"manual2": [{"memo": true, "caption": ["表　食事メモ", "1 日目"], "head": [["朝", "昼", "夕"]], "body": [["食パン 6 枚切半分", "ごはん 茶碗小1 杯（100 g）", "ごはん 茶碗小1 杯（100 g）"], ["牛乳 1 杯（150 mL）", "納豆 1 パック（40 g）", "かれい煮魚 小1 切"], ["ヨーグルト 1 個（100 g）", "茹で野菜 小鉢半分 （ブロッコリー、人参） ポン酢", "野菜類の煮物 小鉢半分"], ["バナナ 半分", "わかめのみそ汁 1 / 2 杯", ""]], "notes": []}, {"memo": true, "caption": ["2 日目"], "head": [["朝", "昼", "夕"]], "body": [["食パン 6 枚切半分", "ごはん 茶碗小1 杯（100 g）", "ごはん 茶碗小1 杯（100 g）"], ["牛乳 1 杯（150 mL）", "奴豆腐（100 g）", "肉団子（小5 個）と 野菜の洋風煮 （カリフラワー、人参 50 g 程度）"], ["ヨーグルト 1 個（100 g）", "白菜のおかか和え 小鉢半分", "きゅうり酢の物 小鉢半分"], ["みかん 1 個", "大根のみそ汁 1 / 2 杯", ""]], "notes": ["（  ）内は、管理栄養士が記載した内容"]}]},
+ "36-4":{"manual": {"dense": true, "caption": ["表　A 地域とB 地域における年齢階級別人口、死亡数、基準集団における期待死亡数"], "head": [["", "基準集団", {"t": "Ａ地域", "s": 3}, {"t": "Ｂ地域", "s": 3}], ["年齢階級", "年齢階級別\n人口\n（千人）", "年齢階級別\n人口\n（千人）", "死亡数\n（人）", "基準集団\nにおける\n期待死亡数\n（人）", "年齢階級別\n人口\n（千人）", "死亡数\n（人）", "基準集団\nにおける\n期待死亡数\n（人）"]], "body": [["0 ～39 歳", "40，000", "200", "100", "20，000", "300", "150", "20，000"], ["40～64 歳", "40，000", "200", "100", "20，000", "300", "150", "20，000"], ["65 歳以上", "20，000", "600", "1，200", "40，000", "400", "800", "40，000"], ["合計", "100，000", "1，000", "1，400", "80，000", "1，000", "1，100", "80，000"]], "notes": []}},
+ "36-171":{"manual": {"memo": true, "dense": true, "caption": ["表　A さんの1 日の食事内容"], "head": [["朝食", "昼食", "間食", "夕食", "間食"], ["（9時、\n自宅）", "（14時、\n職場）", "（17時、\n職場）", "（21時、\n自宅）", "（22時、\n自宅）"]], "body": [["", {"t": "手作りのお弁当", "b": 1}, "", {"t": "カレーライス", "b": 1}, ""], ["牛乳（200 mL）", "おにぎり（2 個、\nごはん200 g）", "ヨーグルト\n（1 個、83 g）", "作り置きのカレー\n（豚もも肉60 g、\nじゃが芋65 g、\n玉ねぎ65 g、\nにんじん30 g）", "アイスクリーム\n（1 個、215 kcal）"], ["", "卵焼き（卵80 g）", "", "ごはん（200 g）", ""], ["", "ウィンナーのソテー\n（45 g）", "", "ほうれん草のお浸し\n（80 g）", ""], ["", "野菜炒め\n（もやし80 g、\nにら10 g、\nにんじん5 g）", "", "", ""]], "notes": []}},
+ "36-180":{"manual": {"memo": true, "caption": ["表1  患者の普段の食事内容"], "head": [], "body": [[{"t": "朝食", "r": 6}, "クロワッサン", "2 個"], [null, "目玉焼き", "卵1 個分"], [null, "生野菜サラダ（キャベツ・トマト）", "小鉢1 杯分"], [null, "オニオンスープ", "カップ1 杯"], [null, "黄桃（缶詰）", "1 切れ"], [null, "紅茶（ストレート）", "マグカップ1 杯"], [{"t": "間食", "r": 1}, "コーヒー（ブラック）", "マグカップ1 杯"], [{"t": "昼食", "r": 5}, "ごはん", "小茶碗1 杯"], [null, "焼き鮭", "2 / 3 切れ"], [null, "里芋と根菜の煮物", "小鉢1 杯分"], [null, "とろろ昆布のすまし汁", "汁椀1 杯"], [null, "緑茶", "湯飲み（大）1 杯"], [{"t": "間食", "r": 2}, "クッキー", "小2 枚"], [null, "牛乳", "コップ1 / 2 杯"], [{"t": "夕食", "r": 5}, "ごはん", "小茶碗1 杯"], [null, "鶏もも肉の照り焼き", "1 / 6 枚"], [null, "ほうれん草の胡麻和え", "小鉢1 杯分"], [null, "グレープフルーツ", "中1 / 6 個"], [null, "緑茶", "湯飲み（大）1 杯"]], "notes": []}},
+ "36-188":{"manual": {"dense": true, "caption": ["表　食育の目標、取組内容および評価"], "head": [["目標の\n種類", "目標", "取組内容", "目標値\n（％）", {"t": "実績値（％）", "s": 3}], ["", "", "", "", "開始時", "1 年目\n終了時", "2 年目\n終了時"]], "body": [["（行動目標）", "朝食を毎日\n食べる子どもの\n割合の増加", "―", "100", "92", "98", "98"], ["（　ａ　）", "朝食の役割を\n理解している\n子どもの\n割合の増加", "全クラスで、\n年1 回、\n「朝食の役割」\nについての\n授業を行う。", "100", "88", "98", "99"], ["（　ｂ　）", "簡単な朝食を\n作ることが\nできる子どもの\n割合の増加", "夏休み明けに、\n朝食メニュー\nコンクールを\n実施する。", "90", "82", "85", "90"], ["（　ｃ　）", "朝食摂取の\n大切さを\n理解している\n保護者の\n割合の増加", "月1 回、朝食を\nテーマとした\n食育だよりを\n全保護者に向け\n発行する。", "100", "95", "98", "98"]], "notes": ["K 小学校評価対象児童600 人"]}},
+ "36-189":{"manual": {"dense": true, "caption": ["表　食育の目標、取組内容および評価"], "head": [["目標の\n種類", "目標", "取組内容", "目標値\n（％）", {"t": "実績値（％）", "s": 3}], ["", "", "", "", "開始時", "1 年目\n終了時", "2 年目\n終了時"]], "body": [["（行動目標）", "朝食を毎日\n食べる子どもの\n割合の増加", "―", "100", "92", "98", "98"], ["（　ａ　）", "朝食の役割を\n理解している\n子どもの\n割合の増加", "全クラスで、\n年1 回、\n「朝食の役割」\nについての\n授業を行う。", "100", "88", "98", "99"], ["（　ｂ　）", "簡単な朝食を\n作ることが\nできる子どもの\n割合の増加", "夏休み明けに、\n朝食メニュー\nコンクールを\n実施する。", "90", "82", "85", "90"], ["（　ｃ　）", "朝食摂取の\n大切さを\n理解している\n保護者の\n割合の増加", "月1 回、朝食を\nテーマとした\n食育だよりを\n全保護者に向け\n発行する。", "100", "95", "98", "98"]], "notes": ["K 小学校評価対象児童600 人"]}},
+ "36-197":{"fig": {"kind": "label", "caption": ["図1"], "head": ["○○食品　おさかなソーセージ", "カルシウムたっぷり", "××ポリフェノール入り！"], "sub": "栄養成分表示（1 本50 g 当たり）", "rows": [["エネルギー", "78～82 kcal"], ["たんぱく質", "5.0 g"], ["脂質", "4.0～4.4 g"], ["―DHA", "700 mg", 1], ["炭水化物", "5.6 g"], ["食塩相当量", "0.8 g"], ["カルシウム", "250 mg"]]}},
+ "36-198":{"fig": {"kind": "ad", "caption": ["図2"], "line1": "毎日1 本食べるだけで、\n普段の生活を変えなくても、", "big": "1 か月で5 kg", "rest": "も減ります！"}},
+ "37-174":{"manual": {"memo": true, "caption": ["表1  患者の普段の食事内容"], "head": [["朝食", "昼食", "間食", "夕食"], ["7 時", "12 時", "17 時", "20 時"]], "body": [["食パン（4 枚切り） 1 枚", "親子丼（並盛）", "おにぎり 1 個", "ごはん 200 g"], ["マーマレード 1 匙", "たくあん 2 枚", "", "餃子 6 個"], ["バナナ 1 本", "味噌汁 1 杯", "", "ビール 350 mL"], ["カフェオレ 1 杯", "", "", "アイスクリーム 100 g"]], "notes": []}},
+ "37-175":{"manual": {"dense": true, "caption": ["表2  2 回目の栄養食事指導時に患者が持参した食事記録の内容"], "head": [["", "", "表1", "表2", "表3", "表4", "表5", "表6", "調味料"]], "body": [[{"t": "朝食", "r": 8}, "食パン\n（4 枚切り）\n1 枚", "3.0", "", "", "", "", "", ""], [null, "スライス\nチーズ 1 枚", "", "", "1.0", "", "", "", ""], [null, "ハム 1 枚", "", "", "0.5", "", "", "", ""], [null, "目玉焼き", "", "", "1.0", "", "0.1", "", ""], [null, "アボカド\nサラダ", "", "", "", "", "1.0", "80（g）", ""], [null, "バナナ\n1 / 2 本", "", "0.5", "", "", "", "", ""], [null, "カフェオレ\n1 杯", "", "", "", "0.5", "", "", "0.2"], [null, "小計", "3.0", "0.5", "2.5", "0.5", "1.1", "80（g）", "0.2"], [{"t": "昼食", "r": 7}, "ごはん 150 g", "3.0", "", "", "", "", "", ""], [null, "鶏もも\n（皮なし）の\n照り焼き", "", "", "2.0", "", "0.2", "", "0.2"], [null, "付け合わせ：\nキャベツ、\nトマト", "", "", "", "", "", "30（g）", ""], [null, "冷ややっこ", "", "", "1.0", "", "", "", ""], [null, "ほうれん草の\n胡麻和え", "", "", "", "", "0.2", "40（g）", "0.1"], [null, "たまねぎの\n味噌汁", "", "", "", "", "", "10（g）", "0.3"], [null, "小計", "3.0", "0.0", "3.0", "0.0", "0.4", "80（g）", "0.6"], [{"t": "間食", "r": 2}, "加糖\nヨーグルト\n120 g", "", "", "", "1.0", "", "", ""], [null, "小計", "0.0", "0.0", "0.0", "1.0", "0.0", "0（g）", "0.0"], [{"t": "夕食", "r": 8}, "さしみ", "", "", "1.5", "", "", "", ""], [null, "つま：大根", "", "", "", "", "", "20（g）", ""], [null, "しょうゆ", "", "", "", "", "", "", ""], [null, "きゅうりの\n酢の物", "", "", "", "", "", "50（g）", "0.1"], [null, "きんぴら\nごぼう", "", "", "", "", "0.3", "40（g）", "0.1"], [null, "枝豆", "", "", "1.0", "", "", "", ""], [null, "りんご\n1 / 4 個", "", "0.5", "", "", "", "", ""], [null, "小計", "0.0", "0.5", "2.5", "0.0", "0.3", "110（g）", "0.2"], [{"t": "1 日合計（単位）", "s": 2}, "6.0", "1.0", "8.0", "1.5", "1.8", "0.9", "1.0"]], "sumRows": [7, 14, 16, 24, 25], "notes": []}},
+ "37-176":{"manual": {"dense": true, "caption": ["表2  2 回目の栄養食事指導時に患者が持参した食事記録の内容"], "head": [["", "", "表1", "表2", "表3", "表4", "表5", "表6", "調味料"]], "body": [[{"t": "朝食", "r": 8}, "食パン\n（4 枚切り）\n1 枚", "3.0", "", "", "", "", "", ""], [null, "スライス\nチーズ 1 枚", "", "", "1.0", "", "", "", ""], [null, "ハム 1 枚", "", "", "0.5", "", "", "", ""], [null, "目玉焼き", "", "", "1.0", "", "0.1", "", ""], [null, "アボカド\nサラダ", "", "", "", "", "1.0", "80（g）", ""], [null, "バナナ\n1 / 2 本", "", "0.5", "", "", "", "", ""], [null, "カフェオレ\n1 杯", "", "", "", "0.5", "", "", "0.2"], [null, "小計", "3.0", "0.5", "2.5", "0.5", "1.1", "80（g）", "0.2"], [{"t": "昼食", "r": 7}, "ごはん 150 g", "3.0", "", "", "", "", "", ""], [null, "鶏もも\n（皮なし）の\n照り焼き", "", "", "2.0", "", "0.2", "", "0.2"], [null, "付け合わせ：\nキャベツ、\nトマト", "", "", "", "", "", "30（g）", ""], [null, "冷ややっこ", "", "", "1.0", "", "", "", ""], [null, "ほうれん草の\n胡麻和え", "", "", "", "", "0.2", "40（g）", "0.1"], [null, "たまねぎの\n味噌汁", "", "", "", "", "", "10（g）", "0.3"], [null, "小計", "3.0", "0.0", "3.0", "0.0", "0.4", "80（g）", "0.6"], [{"t": "間食", "r": 2}, "加糖\nヨーグルト\n120 g", "", "", "", "1.0", "", "", ""], [null, "小計", "0.0", "0.0", "0.0", "1.0", "0.0", "0（g）", "0.0"], [{"t": "夕食", "r": 8}, "さしみ", "", "", "1.5", "", "", "", ""], [null, "つま：大根", "", "", "", "", "", "20（g）", ""], [null, "しょうゆ", "", "", "", "", "", "", ""], [null, "きゅうりの\n酢の物", "", "", "", "", "", "50（g）", "0.1"], [null, "きんぴら\nごぼう", "", "", "", "", "0.3", "40（g）", "0.1"], [null, "枝豆", "", "", "1.0", "", "", "", ""], [null, "りんご\n1 / 4 個", "", "0.5", "", "", "", "", ""], [null, "小計", "0.0", "0.5", "2.5", "0.0", "0.3", "110（g）", "0.2"], [{"t": "1 日合計（単位）", "s": 2}, "6.0", "1.0", "8.0", "1.5", "1.8", "0.9", "1.0"]], "sumRows": [7, 14, 16, 24, 25], "notes": []}},
+ "37-189":{"manual": {"dense": true, "caption": ["表　参加者の年齢、BMI、喫煙状況、参加のきっかけ"], "head": [["氏名", "年齢\n（歳）", "BMI\n（kg/m2）", "喫煙状況", "参加の\nきっかけ"]], "body": [["A", "36", "27.7", "非喫煙", "どこも悪くないので、痩せる必要はないと思っていますが、上司から参加するよう言われ参加しました。"], ["B", "29", "29.5", "非喫煙", "上司に勧められて参加しました。若い頃からずっとこの体型です。"], ["C", "32", "25.7", "非喫煙", "昨年も参加しました。おかげで、3 kg 痩せました。もう少し頑張ろうと思い、今年も参加しました。"], ["D", "28", "24.8", "喫煙", "もともと痩せ型です。最近体重が増え、血圧も高くなり、参加しました。減量した経験はありません。"], ["E", "37", "26.3", "非喫煙", "結婚して体重が10 kg 増え、妻が心配するので参加しました。痩せたいと思っていますが、自信がありません。"]], "notes": []}}
+};
+function tblSplit(line){
+  return line.replace(/[\s　]+$/,"").split(/ {2,}/).map(s=>s.trim());
+}
+function tblNumClean(cell){
+  if(/^[-\d][\d,.\s]*$/.test(cell)&&/\d/.test(cell))return cell.replace(/\s+/g,"");
+  return cell;
+}
+function tblIsNum(cell){
+  return /^-?[\d,，]+(\.\d+)?(（g）)?$/.test(cell)||cell==="－"||cell==="-";
+}
+function tblCellW(cell){return (typeof cell==="object"&&cell&&cell.s)?cell.s:1;}
+function tblCellText(cell){return (typeof cell==="object"&&cell)?cell.t:cell;}
+function tblCellHtml(cell,tag,cls){
+  if(cell===null)return "";
+  let span="",rowspan="";
+  if(typeof cell==="object"&&cell&&cell.b)cls=(cls?cls+" ":"")+"bld";
+  if(typeof cell==="object"&&cell){if(cell.s)span=' colspan="'+cell.s+'"';if(cell.r)rowspan=' rowspan="'+cell.r+'"';}
+  return "<"+tag+(cls?' class="'+cls+'"':"")+span+rowspan+">"+esc(tblCellText(cell)).replace(/\n/g,"<br>")+"</"+tag+">";
+}
+function tblGridHtml(spec){
+  const head=spec.head||[],body=spec.body||[];
+  let cols=0;
+  head.forEach(row=>{let n=0;row.forEach(c=>{if(c!==null)n+=tblCellW(c);});if(n>cols)cols=n;});
+  body.forEach(row=>{if(row.sec||row.txt)return;let n=0;row.forEach(c=>{if(c!==null)n+=tblCellW(c);});if(n>cols)cols=n;});
+  const numCol=[];
+  for(let j=0;j<cols;j++){
+    let tot=0,num=0;
+    body.forEach(row=>{
+      if(row.sec||row.txt)return;
+      let idx=0;
+      for(const c of row){
+        if(c!==null&&idx===j){const t=tblCellText(c);if(t!==""){tot++;if(tblIsNum(t))num++;}}
+        idx+=tblCellW(c);
+      }
+    });
+    numCol.push(j>0&&tot>0&&num/tot>=0.6);
+  }
+  let h='<table class="qtbl'+(spec.memo?" memo":"")+(spec.dense?" dense":"")+'">';
+  if(spec.caption&&spec.caption.length)h+="<caption>"+spec.caption.map(esc).join("<br>")+"</caption>";
+  if(head.length){
+    h+="<thead>"+head.map(row=>{
+      let idx=0;
+      const tds=row.map(c=>{const cls=(idx>0&&numCol[idx])?"num":"";const s=tblCellHtml(c,"th",cls);idx+=tblCellW(c);return s;}).join("");
+      return "<tr>"+tds+"</tr>";
+    }).join("")+"</thead>";
+  }
+  h+="<tbody>";
+  body.forEach((row,ri)=>{
+    if(row.sec){h+='<tr><td class="sec" colspan="'+cols+'">'+esc(row.sec)+"</td></tr>";return;}
+    if(row.txt){h+='<tr><td class="txt" colspan="'+cols+'">'+esc(row.txt).replace(/\n/g,"<br>")+"</td></tr>";return;}
+    let idx=0,tds="";
+    row.forEach(c=>{
+      if(c===null){idx+=1;return;}
+      let cls="";
+      if(idx===0)cls="rowhead";else if(numCol[idx])cls="num";
+      tds+=tblCellHtml(c,"td",cls);
+      idx+=tblCellW(c);
+    });
+    h+="<tr"+((spec.sumRows&&spec.sumRows.indexOf(ri)>=0)?' class="sum"':"")+">"+tds+"</tr>";
+  });
+  h+="</tbody></table>";
+  if(spec.notes&&spec.notes.length)h+='<div class="tbl-notes">'+spec.notes.map(esc).join("<br>")+"</div>";
+  return h;
+}
+function figHtml(fig){
+  let h='<div class="qfig qfig-'+fig.kind+'">';
+  if(fig.caption&&fig.caption.length)h+='<div class="qfig-cap">'+fig.caption.map(esc).join("<br>")+"</div>";
+  if(fig.kind==="label"){
+    h+='<div class="qfig-box"><div class="qfig-head">'+fig.head.map(esc).join("<br>")+"</div>";
+    h+='<div class="qfig-sub">'+esc(fig.sub)+"</div>";
+    h+='<table class="qfig-inner"><tbody>'+fig.rows.map(r=>"<tr><td"+(r[2]?' class="indent"':"")+">"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>").join("")+"</tbody></table></div>";
+  }else if(fig.kind==="ad"){
+    h+='<div class="qfig-box"><div class="qfig-adline">'+esc(fig.line1).replace(/\n/g,"<br>")+'<br><strong class="ad-big">'+esc(fig.big)+"</strong> "+esc(fig.rest)+"</div></div>";
+  }
+  return h+"</div>";
+}
+function tableHtml(q){
+  const pre='<div class="table-scroll"><pre style="white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.7;margin:0">'+esc(q.table)+'</pre></div>';
+  if(TBL_FALLBACK[q.id])return pre;
+  const cfg=TBL_CFG[q.id];
+  if(!cfg)return pre;
+  if(cfg.fig)return '<div class="table-scroll figwrap">'+figHtml(cfg.fig)+"</div>";
+  if(cfg.manual)return '<div class="table-scroll">'+tblGridHtml(cfg.manual)+'</div>';
+  if(cfg.manual2)return '<div class="table-scroll">'+cfg.manual2.map(tblGridHtml).join("")+'</div>';
+  const lines=q.table.split("\n");
+  const caption=lines.slice(0,cfg.t);
+  let rest=lines.slice(cfg.t);
+  let head=[];
+  if(cfg.head){head=cfg.head;rest=rest.slice(cfg.hl||0);}
+  else if(cfg.h){head=rest.slice(0,cfg.h).map(tblSplit);rest=rest.slice(cfg.h);}
+  const notes=[];
+  const isNote=ln=>/^\s/.test(ln)||/^※/.test(ln.trim())||/からの抜粋/.test(ln)||/を基に作成/.test(ln)||/を一部改変/.test(ln)||!/ {2,}/.test(ln);
+  if(cfg.notesEnd){for(let i=0;i<cfg.notesEnd&&rest.length>1;i++)notes.unshift(rest.pop());}
+  while(rest.length>1&&isNote(rest[rest.length-1]))notes.unshift(rest.pop());
+  const body=rest.map(ln=>{
+    if(!/ {2,}/.test(ln))return {sec:ln.trim()};
+    let cells=tblSplit(ln).map(tblNumClean);
+    if(cfg.glue&&cells.length){
+      const m=cells[0].match(/^(.+?[）)])(\d[\d,]*\.\s*\d+)$/);
+      if(m)cells=[m[1],m[2].replace(/\s+/g,"")].concat(cells.slice(1));
+    }
+    if(cfg.join&&cells.length>cfg.join){
+      const head1=cells.slice(0,cells.length-cfg.join+1).join(" ");
+      cells=[head1].concat(cells.slice(cells.length-cfg.join+1));
+    }
+    return cells;
+  });
+  const rowW=r=>r.reduce((a,c)=>a+(c===null?0:tblCellW(c)),0);
+  let cols=0;
+  head.forEach(r=>{if(rowW(r)>cols)cols=rowW(r);});
+  body.forEach(r=>{if(!r.sec&&rowW(r)>cols)cols=rowW(r);});
+  const pad=(row,dir)=>{while(rowW(row)<cols)row[dir==="front"?"unshift":"push"]("");return row;};
+  const headP=head.map(r=>pad(r.slice(),cfg.hp||"front"));
+  const bodyP=body.map(r=>r.sec?r:pad(r,cfg.bp||"end"));
+  return '<div class="table-scroll">'+tblGridHtml({caption:caption,head:headP,body:bodyP,notes:notes})+'</div>';
+}
 function questionBody(q){
   let h="";
   if(q.case)h+='<div class="case-box"><p>'+formatProse(q.case)+'</p></div>';
   h+='<p class="stem">'+formatProse(q.stem)+'</p>';
   if(q.fig)h+='<figure class="qfig"><img src="'+q.fig+'" alt="図" style="max-width:100%;height:auto;background:#fff;border-radius:8px"></figure>';
-  if(q.table)h+='<div class="table-scroll"><pre style="white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.7;margin:0">'+esc(q.table)+'</pre></div>';
+  if(q.table)h+=tableHtml(q);
   return h;
 }
 function choiceList(q,selected,revealed,order){
