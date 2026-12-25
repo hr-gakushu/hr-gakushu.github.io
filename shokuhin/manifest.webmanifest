@@ -1,0 +1,31 @@
+{
+  "name": "飲食料品製造 ドリル＋模擬試験",
+  "short_name": "飲食料品ドリル",
+  "description": "飲食料品製造業特定技能1号評価試験 分野別ドリル180問と模擬試験3回分の学習アプリ",
+  "lang": "ja",
+  "display": "standalone",
+  "scope": "./",
+  "start_url": "./",
+  "theme_color": "#0d4754",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
